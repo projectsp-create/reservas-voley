@@ -47,6 +47,12 @@ function setListo(a,b,meta,alargue){return Math.max(a,b)>=meta&&(!alargue||Math.
 // "8:00" + "pm" pequeño, y día corto ("sáb")
 function horaCorta(iso){if(!iso)return'';const t=fHora(iso),m=t.match(/^(\d{1,2}:\d{2})\s*([ap])/i);return m?{h:m[1],ap:m[2].toLowerCase()==='a'?'am':'pm'}:{h:t,ap:''};}
 const diaSem=iso=>iso?new Date(iso).toLocaleDateString('es-CO',{timeZone:TZ,weekday:'short'}).replace('.',''):'';
+// Turno de cada partido dentro de su día y su cancha (1, 2, 3…), para mostrar sin horas
+function turnos(partidos){const g={},o={};partidos.slice().sort((a,b)=>(a.programado||'').localeCompare(b.programado||'')||a.orden-b.orden)
+  .forEach(p=>{const k=diaKey(p.programado)+'|'+p.cancha;g[k]=(g[k]||0)+1;o[p.id]=g[k];});return o;}
+// Partidos que faltan antes de este en su cancha (los que no han terminado)
+function faltanAntes(partidos,p){return partidos.filter(x=>x.cancha===p.cancha&&x.id!==p.id&&x.estado!=='final'&&diaKey(x.programado)===diaKey(p.programado)&&
+  ((x.programado||'')<(p.programado||'')||(x.programado===p.programado&&x.orden<p.orden))).length;}
 function reglaTexto(r){if(!r)return'';return r.sets===1?('1 set a '+r.pts+(r.alargue?' (gana por 2)':' sin alargue')):('2 de 3 sets: a '+r.pts+' y el 3° a '+r.ult+(r.alargue?' (ganando por 2)':', sin alargue'));}
-window.TC={FASES,FASE_CORTA,nombreCodigo,nombreFuente,setsGanados,ganador,tabla,grupoTerminado,fHora,fDia,fDiaCorto,diaKey,metaSet,setListo,reglaTexto,horaCorta,diaSem,TZ};
+window.TC={FASES,FASE_CORTA,nombreCodigo,nombreFuente,setsGanados,ganador,tabla,grupoTerminado,fHora,fDia,fDiaCorto,diaKey,metaSet,setListo,reglaTexto,horaCorta,diaSem,turnos,faltanAntes,TZ};
 })();

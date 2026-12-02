@@ -358,7 +358,7 @@ function tEquipos(){
     ${eq.length?eq.map((e,i)=>{const m=e.jugadores.filter(j=>j.sexo==='M').length;return `<div class="item">
       <div class="when" style="flex-basis:44px"><div class="d" style="font-size:22px">${e.grupo||i+1}</div><div class="m">${e.grupo?'grupo':'#'}</div></div>
       <div class="body"><div class="nm">${esc(e.nombre)}</div>
-        <div class="muted" style="font-size:12px;margin-top:2px">${e.jugadores.map(j=>esc(j.nombre)+(j.sexo==='M'?' ♀':'')).join(' · ')}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">${e.jugadores.map(j=>esc(j.nombre)+(j.sexo==='M'?' ♀':'')+(j.jugador_id?' 🔗':'')).join(' · ')}</div>
         <div class="muted" style="font-size:12px;margin-top:2px">${e.contacto?'Contacto: '+esc(e.contacto):''}${e.telefono?' · '+esc(e.telefono):''} · ${e.jugadores.length} jugadores · ${m} mujer${m===1?'':'es'}</div>
         <div class="acts"><button class="btn btn-sm ${e.pagado?'btn-primary':'btn-ghost'}" onclick="tPagado('${e.id}',${!e.pagado},this)">${e.pagado?'✓ Pagó':'Marcar pagado'}</button>
           <button class="btn btn-ghost btn-sm" onclick="tModalEquipo('${e.id}')">Editar</button>
@@ -371,22 +371,34 @@ function tEquipos(){
 }
 function tModalEquipo(id){
   const e=id?tEq(id):{nombre:'',contacto:'',telefono:'',pagado:false,notas:'',jugadores:[]},cal=(TOR.partidos||[]).length>0;
-  const fila=i=>{const j=e.jugadores[i]||{nombre:'',sexo:i===2?'M':'H'};return `<div style="display:grid;grid-template-columns:1fr 92px;gap:8px;margin-bottom:8px">
-    <input id="tjN${i}" placeholder="Jugador ${i+1}${i===4?' (opcional)':''}" value="${esc(j.nombre)}" autocomplete="off">
-    <select id="tjS${i}" aria-label="Sexo jugador ${i+1}"><option value="H" ${j.sexo!=='M'?'selected':''}>Hombre</option><option value="M" ${j.sexo==='M'?'selected':''}>Mujer</option></select></div>`;};
+  const fila=i=>{const j=e.jugadores[i]||{nombre:'',sexo:i===2?'M':'H'};return `<div style="margin-bottom:10px"><div style="display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px">
+    <input id="tjN${i}" placeholder="Jugador ${i+1}${i===4?' (opcional)':''}" value="${esc(j.nombre)}" autocomplete="off" data-jid="${j.jugador_id||''}" oninput="tSugerir(${i})">
+    <select id="tjS${i}" aria-label="Sexo jugador ${i+1}"><option value="H" ${j.sexo!=='M'?'selected':''}>Hombre</option><option value="M" ${j.sexo==='M'?'selected':''}>Mujer</option></select></div>
+    <div id="tjC${i}">${j.cuenta?tChipCuenta(i,j.cuenta.nombre,j.cuenta.tel):''}</div><div id="tjG${i}"></div></div>`;};
   abrirModal(`<h3 style="margin-top:0">${id?'Editar equipo':'Inscribir equipo'}</h3>
     <label>Nombre del equipo</label><input id="teNom" value="${esc(e.nombre)}" maxlength="40" autocomplete="off">
     <div class="row" style="margin-top:4px"><div><label>Contacto (capitán)</label><input id="teCon" value="${esc(e.contacto)}" autocomplete="off"></div>
       <div><label>WhatsApp</label><input id="teTel" inputmode="tel" value="${esc(e.telefono)}" placeholder="3001234567"></div></div>
-    <label style="margin-top:12px">Jugadores (4 o 5 · al menos una mujer)</label>${[0,1,2,3,4].map(fila).join('')}
+    <label style="margin-top:12px">Jugadores (4 o 5 · al menos una mujer)</label>
+    <p class="muted" style="font-size:12px;margin:0 0 8px">Si el jugador tiene cuenta en la página, toca su nombre en las sugerencias: así verá su equipo y sus partidos en "Mis reservas".</p>${[0,1,2,3,4].map(fila).join('')}
     <label class="check" style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);margin-top:10px"><input type="checkbox" id="tePag" ${e.pagado?'checked':''} style="width:20px;height:20px;accent-color:var(--neon)"> Pagó la inscripción (${pesos(TOR.torneo.inscripcion)})</label>
     <label style="margin-top:10px">Notas</label><input id="teNot" value="${esc(e.notas)}" maxlength="200">
     <div style="display:grid;grid-template-columns:${id&&!cal?'1fr 1fr 1fr':'1fr 1fr'};gap:8px;margin-top:16px">
       ${id&&!cal?`<button class="btn btn-danger" onclick="tBorrarEquipo('${id}',this)">Quitar</button>`:''}
       <button class="btn btn-ghost" onclick="cerrarModal()">Cancelar</button><button class="btn btn-primary" onclick="tGuardarEquipo(${id?`'${id}'`:'null'},this)">Guardar</button></div>`);
 }
+/* Vincular inscritos con su cuenta de jugador */
+function tChipCuenta(i,nombre,tel){return `<span class="chip neon" style="display:inline-flex;gap:6px;align-items:center;margin-top:6px;font-size:12px">🔗 Cuenta: ${esc(nombre)}${tel?' ···'+esc(tel):''}<button type="button" onclick="tDesvincular(${i})" aria-label="Quitar vínculo" style="border:0;background:transparent;color:inherit;cursor:pointer;font-weight:800">✕</button></span>`;}
+const T_SUG={};
+function tSugerir(i){
+  const inp=$('tjN'+i);if(inp.dataset.jid&&inp.dataset.jid!=='ninguno'){inp.dataset.jid='';$('tjC'+i).innerHTML='';}
+  clearTimeout(T_SUG[i]);const q=inp.value.trim();if(q.length<3){$('tjG'+i).innerHTML='';return;}
+  T_SUG[i]=setTimeout(async()=>{try{const r=await rpc('torneo_buscar_jugador',{p_q:q});if($('tjN'+i).value.trim()!==q)return;
+    $('tjG'+i).innerHTML=r.length?`<div style="border:1px solid var(--line-2);border-radius:12px;margin-top:6px;overflow:hidden">${r.map(x=>`<button type="button" onclick="tVincular(${i},'${x.id}','${esc(x.nombre).replace(/'/g,'&#39;')}','${esc(x.tel)}')" style="display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px solid var(--line);background:var(--bg-2);color:var(--ink);font-size:13px;cursor:pointer"><span>${esc(x.nombre)}</span><span class="muted">${x.cuenta?'✓ cuenta':'sin cuenta'} · ···${esc(x.tel)}</span></button>`).join('')}</div>`:'';}catch(e){}},300);}
+function tVincular(i,id,nombre,tel){const inp=$('tjN'+i);inp.value=nombre;inp.dataset.jid=id;$('tjG'+i).innerHTML='';$('tjC'+i).innerHTML=tChipCuenta(i,nombre,tel);}
+function tDesvincular(i){$('tjN'+i).dataset.jid='ninguno';$('tjC'+i).innerHTML='<span class="muted" style="font-size:12px">Sin vincular</span>';}
 async function tGuardarEquipo(id,b){
-  const jug=[0,1,2,3,4].map(i=>({nombre:$('tjN'+i).value.trim(),sexo:$('tjS'+i).value})).filter(j=>j.nombre.length>=2);
+  const jug=[0,1,2,3,4].map(i=>({nombre:$('tjN'+i).value.trim(),sexo:$('tjS'+i).value,jugador_id:$('tjN'+i).dataset.jid||''})).filter(j=>j.nombre.length>=2);
   if(jug.length<4){toast('Escribe al menos 4 jugadores',true);return;}
   if(!jug.some(j=>j.sexo==='M')){toast('Debe haber al menos una mujer inscrita',true);return;}
   b.disabled=true;
@@ -475,6 +487,9 @@ function tModalPartido(id){
     ${p.estado!=='programado'?`<div style="padding:12px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line-2);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span>${p.estado==='en_vivo'?'🔴 En vivo':'✓ Final'}</span>${tMarcador(p)}</div>`:''}
     <div class="row"><div><label>Hora</label><input type="datetime-local" id="tpHora" value="${dt}"></div><div style="flex-basis:90px"><label>Cancha</label><select id="tpCan">${[1,2,3,4].slice(0,Math.max(2,(D.cfg.canchas||2))).map(c=>`<option ${p.cancha===c?'selected':''}>${c}</option>`).join('')}</select></div></div>
     <button class="btn btn-ghost full" style="margin-top:8px" onclick="tGuardarHora('${id}',this)">Guardar hora y cancha</button>
+    ${p.estado==='programado'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost" onclick="tMover('${id}',-1,this)">⬆️ Adelantar</button><button class="btn btn-ghost" onclick="tMover('${id}',1,this)">⬇️ Aplazar</button></div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Cambia de turno con el partido de antes o de después en la misma cancha (mismo día y misma fase).</p>`:''}
     ${listos?`<h4 style="margin:18px 0 6px">${p.estado==='final'?'Corregir resultado':'Cargar resultado a mano'}</h4>
       <p class="muted" style="font-size:12px;margin:0 0 8px">Úsalo si no hubo árbitro con la app o para corregir. Puntos de ${esc(ea.nombre)} – ${esc(eb.nombre)}.</p>
       ${Array.from({length:nS},(_,i)=>{const s=(p.sets||[])[i]||['',''];return `<div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px"><span class="muted" style="font-size:13px">Set ${i+1}</span>
@@ -487,6 +502,10 @@ function tModalPartido(id){
     <button class="btn btn-ghost full" style="margin-top:14px" onclick="cerrarModal()">Cerrar</button>`);
 }
 async function tEditarP(id,p,b,msg){b.disabled=true;try{await rpc('torneo_partido_editar',{p_id:id,p});cerrarModal();toast(msg);await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
+async function tMover(id,dir,b){b.disabled=true;
+  try{const r=await rpc('torneo_mover',{p_id:id,p_dir:dir});toast((dir<0?'Adelantado':'Aplazado')+' ✓ · cambió de turno con '+TC.nombreCodigo(r.con)+' ('+r.con+')');await cargarTorneo();
+    const p=TOR.partidos.find(x=>x.id===id);if(p)tModalPartido(id);}
+  catch(e){toast(e.message,true);b.disabled=false;}}
 function tGuardarHora(id,b){const v=$('tpHora').value;if(!v){toast('Pon la hora',true);return;}tEditarP(id,{programado:v+':00-05:00',cancha:Number($('tpCan').value)},b,'Partido movido ✓');}
 function tGuardarRes(id,n,b){const s=[];for(let i=0;i<n;i++){const a=$('tps'+i+'a').value.trim(),c=$('tps'+i+'b').value.trim();if(a===''&&c==='')continue;s.push([Number(a),Number(c)]);}
   if(!s.length){toast('Escribe el marcador',true);return;}tEditarP(id,{accion:'resultado',sets:s},b,'Resultado guardado ✓');}
@@ -529,6 +548,7 @@ function tFormDatos(t){
    <p class="muted" style="font-size:12px;margin:2px 0 0">Todos sin alargue: gana el que llegue primero al puntaje.</p>
    <label style="margin-top:12px">Reglamento (lo ve el público)</label><textarea id="tdReg" rows="7" maxlength="3000" style="width:100%">${esc(t.reglamento)}</textarea>
    <label class="check" style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);margin-top:12px"><input type="checkbox" id="tdBlo" ${t.bloquear_reservas?'checked':''} style="width:20px;height:20px;accent-color:var(--neon);flex:none"> <span>Bloquear las canchas para reservas esos días<br><small class="muted" style="font-weight:500">La página de reservas mostrará "Campeonato".</small></span></label>
+   <label class="check" style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);margin-top:10px"><input type="checkbox" id="tdHoras" ${t.mostrar_horas?'checked':''} style="width:20px;height:20px;accent-color:var(--neon);flex:none"> <span>Mostrar las horas de los partidos al público<br><small class="muted" style="font-weight:500">Apagado: la gente ve día, cancha y turno (útil porque los partidos se corren). Admins y árbitros siempre ven las horas.</small></span></label>
    <label class="check" style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);margin-top:10px"><input type="checkbox" id="tdPub" ${t.publico?'checked':''} style="width:20px;height:20px;accent-color:var(--neon);flex:none"> <span>Publicar la página del campeonato<br><small class="muted" style="font-weight:500">Cualquiera con el link ve grupos, partidos y resultados en vivo.</small></span></label>
    <button class="btn btn-primary full" style="margin-top:16px" onclick="tGuardarDatos(this)">Guardar campeonato</button>
    ${t.id&&PERM.dueno?`<button class="btn btn-danger full" style="margin-top:10px" onclick="tArchivar(this)">Terminar y archivar el campeonato</button><p class="muted" style="font-size:12px;margin:6px 0 0">Queda guardado, deja de verse y libera las canchas. Solo tú puedes hacerlo.</p>`:''}`;
@@ -546,7 +566,7 @@ async function tGuardarDatos(b){
   const fases={};['grupos','llaves','general','semis','tercero','final'].forEach(k=>fases[k]={sets:Number($('tdF_'+k).value),pts:21,ult:11,alargue:false});
   const p={nombre:$('tdNom').value,fecha_inicio:$('tdIni').value,fecha_fin:$('tdFin').value,jornadas:jor,duracion_min:Number($('tdDur').value),cupos:Number($('tdCup').value),
     inscripcion:Number(String($('tdIns').value).replace(/\D/g,'')),premios:[1,2,3,4].map(n=>({puesto:n,valor:Number(String($('tdPv'+n).value).replace(/\D/g,''))||0,extra:$('tdPe'+n).value})).filter(x=>x.valor||x.extra),
-    reglamento:$('tdReg').value,fases,publico:$('tdPub').checked,bloquear_reservas:$('tdBlo').checked};
+    reglamento:$('tdReg').value,fases,publico:$('tdPub').checked,mostrar_horas:$('tdHoras').checked,bloquear_reservas:$('tdBlo').checked};
   const cal=TOR&&TOR.partidos&&TOR.partidos.length;
   b.disabled=true;try{await rpc('torneo_guardar',{p});toast('Campeonato guardado ✓'+(cal?' (si cambiaste horarios, mueve los partidos en 📅 Partidos)':''));await cargarTorneo();await cargar();}
   catch(e){toast(e.message,true);}finally{b.disabled=false;}}

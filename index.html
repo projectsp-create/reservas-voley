@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="estilos.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="torneo-comun.js"></script>
 <title>Reserva tu cancha · Vóley Playa</title>
 <style>
   .dates{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -206,6 +207,7 @@
       <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">👤 Mis reservas</h2><button class="btn btn-ghost btn-sm" onclick="ver('reserva')">← Reservar</button></div>
       <p class="muted" id="misQuien" style="margin:6px 0 0"></p>
       <div class="stat" id="misStats"></div>
+      <div id="misTorneo"></div>
       <div id="misFijos"></div>
       <div id="pushJug"></div>
       <div id="misProx"></div>
@@ -424,13 +426,13 @@ async function cargarPerfil(){
   if(CARGANDO_PERFIL)return CARGANDO_PERFIL;
   CARGANDO_PERFIL=(async()=>{
     const {data}=await sb.auth.getSession();S.sesion=data&&data.session||null;S.perfil=null;S.sugerido=null;
-    if(S.sesion){try{const p=await rpc('mi_perfil');S.perfil=p.perfil;S.sugerido=p.sugerido;S.esperas=new Set(p.esperas||[]);S.mias=new Set(p.mias||[]);
+    if(S.sesion){try{const p=await rpc('mi_perfil');S.perfil=p.perfil;S.sugerido=p.sugerido;S.esperas=new Set(p.esperas||[]);S.mias=new Set(p.mias||[]);S.torneoEq=p.torneo_equipos||[];
       // Cuenta nueva con correo: los datos del registro llegan en la cuenta y el perfil se crea solo
       const md=S.sesion.user.user_metadata||{};
       if(!S.perfil&&md.acepta&&md.nombre&&md.whatsapp){const r=await rpc('guardar_perfil',{p_nombre:md.nombre,p_whatsapp:md.whatsapp,p_acepta:true,p_direccion:md.direccion||''});S.perfil=r.perfil;toast('¡Cuenta confirmada! Ya puedes reservar 🏐');}
     }catch(e){toast(e.message,true);}}
-    if(!S.sesion){S.esperas=new Set();S.mias=new Set();}
-    pintarUser();pintarPaso3();if(S.cal)pintarSlots();
+    if(!S.sesion){S.esperas=new Set();S.mias=new Set();S.torneoEq=[];}
+    pintarUser();pintarPaso3();if(S.cal)pintarSlots();cargarMiTorneo();
   })();
   try{await CARGANDO_PERFIL;}finally{CARGANDO_PERFIL=null;}
 }
@@ -505,11 +507,53 @@ function anuTick(){const A=S.info&&S.info.anuncio;if(!A)return;const obj=anuObje
   document.querySelectorAll('[data-cnt]').forEach(c=>c.classList.toggle('hidden',hoy));document.querySelectorAll('[data-hoy]').forEach(c=>c.classList.toggle('hidden',!hoy));
   if(hoy)return;const v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
   document.querySelectorAll('[data-u]').forEach(b=>{const i=b.dataset.u,t=String(v[i]).padStart(i==='0'?1:2,'0');if(b.textContent!==t){b.textContent=t;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');}});}
+/* v5.0.4 · Mi equipo en el campeonato (si un admin lo vinculó al inscribirlo) */
+let MI_T=null;
+async function cargarMiTorneo(){
+  if(!S.torneoEq||!S.torneoEq.length){MI_T=null;pintarMiTorneo();return;}
+  try{const r=await sb.rpc('torneo_publico');MI_T=r.data||null;}catch(e){}
+  pintarMiTorneo();
+}
+function miEquipoInfo(){
+  if(!MI_T||!window.TC)return null;const id=S.torneoEq.find(x=>MI_T.equipos.some(e=>e.id===x));if(!id)return null;
+  const e=MI_T.equipos.find(x=>x.id===id),ps=MI_T.partidos.filter(p=>p.equipo_a===id||p.equipo_b===id);
+  const vivo=ps.find(p=>p.estado==='en_vivo'),prox=ps.find(p=>p.estado==='programado'),hechos=ps.filter(p=>p.estado==='final');
+  const fila=e.grupo?TC.tabla(MI_T.partidos,e.grupo,MI_T.equipos).find(f=>f.id===id):null;
+  const nombreDe=x=>{const q=MI_T.equipos.find(y=>y.id===x);return q?q.nombre:'Por definir';};
+  return {id,e,ps,vivo,prox,hechos,fila,nombreDe};
+}
+function pintarMiTorneo(){
+  const box=$('misTorneo');const I=miEquipoInfo();
+  if(box)box.innerHTML='';
+  pintarTorneo();
+  if(!I||!box)return;
+  const rival=p=>I.nombreDe(p.equipo_a===I.id?p.equipo_b:p.equipo_a)||'Por definir';
+  const mio=p=>p.equipo_a===I.id?0:1;
+  const turnos=TC.turnos(MI_T.partidos);
+  const cuando=p=>{const b=cap1(TC.fDia(p.programado))+' · Cancha '+p.cancha;if(MI_T.torneo.mostrar_horas)return b+' · '+TC.fHora(p.programado);
+    const n=TC.faltanAntes(MI_T.partidos,p);return b+' · Turno '+turnos[p.id]+(n?` · faltan ${n} partido${n>1?'s':''} antes`:' · ¡eres el siguiente en esa cancha!');};
+  const res=p=>{const g=TC.setsGanados(p.sets),i=mio(p),gano=g[i]>g[1-i];return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+      <span style="min-width:0"><span class="badge ${gano?'b-Pagada':'b-Cancelada'}">${gano?'Ganó':'Perdió'}</span> <span style="color:#fff;font-weight:600">vs ${esc(rival(p))}</span><br><small class="muted">${esc(TC.nombreCodigo(p.codigo))} · ${p.sets.map(x=>x[i]+'-'+x[1-i]).join(' · ')}</small></span>
+      <b style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:${gano?'var(--neon)':'var(--muted)'}">${g[i]}-${g[1-i]}</b></div>`;};
+  box.innerHTML=`<div class="fijo-box" style="border-left-color:var(--neon);background:linear-gradient(135deg,rgba(198,244,50,.1),rgba(198,244,50,.02))">
+    <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase">🏆 Tu equipo en ${esc(MI_T.torneo.nombre)}</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;color:#fff;text-transform:uppercase;line-height:1.05;margin:4px 0 2px">${esc(I.e.nombre)}</div>
+    <div class="muted" style="font-size:13px">${I.e.jugadores.map(esc).join(' · ')}</div>
+    ${I.fila?`<div style="margin-top:8px;font-size:14px">Grupo <b style="color:#fff">${esc(I.e.grupo)}</b> · vas <b style="color:var(--neon)">${I.fila.pos}°</b> · ${I.fila.pg} ganados, ${I.fila.pp} perdidos</div>`:''}
+    ${I.vivo?`<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.4)"><b style="color:#ff7d7d;font-size:12px">● JUGANDO AHORA · Cancha ${I.vivo.cancha}</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="color:#fff;font-weight:700">vs ${esc(rival(I.vivo))}</span><b style="font-family:'Barlow Condensed',sans-serif;font-size:28px;color:var(--neon)">${I.vivo.actual[mio(I.vivo)]}-${I.vivo.actual[1-mio(I.vivo)]}</b></div></div>`:''}
+    ${I.prox?`<div style="margin-top:12px"><div class="muted" style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase">Próximo partido</div>
+      <div style="color:#fff;font-weight:700;margin-top:2px">vs ${esc(I.prox.equipo_a&&I.prox.equipo_b?rival(I.prox):'por definir')}</div><div class="muted" style="font-size:13px">${esc(cuando(I.prox))} · ${esc(TC.nombreCodigo(I.prox.codigo))}</div></div>`:''}
+    ${I.hechos.length?`<div style="margin-top:12px"><div class="muted" style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase">Resultados</div>${I.hechos.slice().reverse().map(res).join('')}</div>`:''}
+    <a class="btn btn-primary btn-sm" style="margin-top:12px;display:inline-flex" href="torneo.html">Ver todo el campeonato</a></div>`;
+}
+const cap1=x=>x?x[0].toUpperCase()+x.slice(1):x;
 function pintarTorneo(){const T=S.info&&S.info.torneo,box=$('torneoCard');if(!box)return;if(!T){box.innerHTML='';return;}
   const f=x=>{const d=pd(x);return d.getUTCDate()+' de '+MESES[d.getUTCMonth()];};
   box.innerHTML=`<a href="torneo.html" class="card" style="display:flex;align-items:center;gap:14px;text-decoration:none;border-color:rgba(198,244,50,.5);background:linear-gradient(135deg,rgba(198,244,50,.12),rgba(255,107,61,.06))">
     <span style="font-size:34px;flex:none">🏆</span><span style="flex:1;min-width:0"><b style="display:block;color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:21px;text-transform:uppercase;line-height:1.05">${esc(T.nombre)}</b>
-    <span class="muted" style="font-size:13px">${T.vivo?'<span style="color:#ff5c5c;font-weight:700">● EN VIVO</span> · ':''}${T.fecha_inicio===T.fecha_fin?f(T.fecha_inicio):f(T.fecha_inicio)+' y '+f(T.fecha_fin)} · Grupos, partidos y resultados</span></span>
+    <span class="muted" style="font-size:13px">${T.vivo?'<span style="color:#ff5c5c;font-weight:700">● EN VIVO</span> · ':''}${T.fecha_inicio===T.fecha_fin?f(T.fecha_inicio):f(T.fecha_inicio)+' y '+f(T.fecha_fin)} · Grupos, partidos y resultados</span>
+    ${(()=>{const I=miEquipoInfo();if(!I)return'';const p=I.vivo||I.prox;return `<span style="display:block;margin-top:6px;font-size:13px;color:#fff">👥 Tu equipo: <b>${esc(I.e.nombre)}</b>${p?` · ${I.vivo?'<b style="color:#ff7d7d">jugando ahora</b>':'próximo: '+esc(MI_T.torneo.mostrar_horas?TC.diaSem(p.programado)+' '+TC.fHora(p.programado):TC.diaSem(p.programado)+' · cancha '+p.cancha+' · turno '+TC.turnos(MI_T.partidos)[p.id])}`:''}</span>`;})()}</span>
     <span style="color:var(--neon);font-size:22px;flex:none">›</span></a>`;}
 function pintarAnuncio(){pintarTorneo();const A=S.info&&S.info.anuncio,box=$('anuncio');clearInterval(ANU_T);
   let oculto=false;try{oculto=localStorage.getItem('vp_anu_oculto')===new Date().toDateString();}catch(e){}
@@ -574,6 +618,7 @@ async function cargarMis(mantenerAviso){
   $('btnEditar').textContent=sinP?'Guardar mis datos':'Guardar cambios';
   if(S.perfil){$('eNombre').value=S.perfil.nombre;$('eTel').value=S.perfil.whatsapp;$('eDir').value=S.perfil.direccion||'';$('eMostrar').checked=S.perfil.mostrar_nombre!==false;}
   else{const md=S.sesion.user.user_metadata||{},sg=S.sugerido||{};if(!$('eNombre').value)$('eNombre').value=sg.nombre||md.nombre||md.full_name||md.name||'';if(!$('eTel').value)$('eTel').value=sg.whatsapp||md.whatsapp||'';if(!$('eDir').value)$('eDir').value=sg.direccion||md.direccion||'';}
+  cargarMiTorneo();
   try{
     const M=await rpc('mis_reservas'),hoy=M.hoy,ahora=M.ahora;
     const futura=g=>g.fecha>hoy||(g.fecha===hoy&&g.horas[g.horas.length-1]>=ahora);

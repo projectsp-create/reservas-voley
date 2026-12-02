@@ -361,7 +361,12 @@ function tEquipos(){
         <div class="muted" style="font-size:12px;margin-top:2px">${e.contacto?'Contacto: '+esc(e.contacto):''}${e.telefono?' · '+esc(e.telefono):''} · ${e.jugadores.length} jugadores · ${m} mujer${m===1?'':'es'}</div>
         <div class="acts"><button class="btn btn-sm ${e.pagado?'btn-primary':'btn-ghost'}" onclick="tPagado('${e.id}',${!e.pagado},this)">${e.pagado?'✓ Pagó':'Marcar pagado'}</button>
           <button class="btn btn-ghost btn-sm" onclick="tModalEquipo('${e.id}')">Editar</button>
-          ${e.telefono?`<a class="btn btn-ghost btn-sm" href="https://wa.me/57${e.telefono}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div></div></div>`;}).join(''):'<p class="muted center" style="padding:20px 0">Aún no hay equipos. Toca "Inscribir".</p>'}</div>`;
+          ${e.telefono?`<a class="btn btn-ghost btn-sm" href="https://wa.me/57${e.telefono}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div></div></div>`;}).join(''):'<p class="muted center" style="padding:20px 0">Aún no hay equipos. Toca "Inscribir".</p>'}</div>`+(PERM.dueno?`<div class="card" style="border-color:rgba(255,194,75,.45)"><h3 style="margin-top:0">🧪 Modo ensayo</h3>
+    <p class="muted" style="font-size:13px;margin-top:0">Solo tú lo ves. Sirve para practicar antes del campeonato real.</p>
+    <button class="btn btn-ghost full" ${cal||lleno?'disabled':''} onclick="tPrueba('llenar',this)">👥 Llenar los cupos con equipos de prueba</button>
+    <button class="btn btn-ghost full" style="margin-top:8px" ${cal?'':'disabled'} onclick="tPrueba('simular',this)">⚡ Simular resultados de la fase en curso</button>
+    <button class="btn btn-danger full" style="margin-top:8px" onclick="tPrueba('limpiar',this)">🗑️ Borrar todo lo de prueba</button>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">"Borrar" quita el calendario completo y los equipos de prueba. Los equipos reales se quedan, pero sin grupo.</p></div>`:'');
 }
 function tModalEquipo(id){
   const e=id?tEq(id):{nombre:'',contacto:'',telefono:'',pagado:false,notas:'',jugadores:[]},cal=(TOR.partidos||[]).length>0;
@@ -390,6 +395,13 @@ async function tGuardarEquipo(id,b){
 async function tBorrarEquipo(id,b){
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return;}
   b.disabled=true;try{await rpc('torneo_equipo_borrar',{p_id:id});cerrarModal();toast('Equipo quitado');await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
+async function tPrueba(acc,b){
+  if(acc==='limpiar'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Se borra el calendario y los de prueba';return;}
+  b.disabled=true;
+  try{const r=await rpc('torneo_prueba',{p_accion:acc});
+    toast(acc==='llenar'?r.equipos+' equipos de prueba creados ✓':acc==='simular'?(r.partidos?r.partidos+' partidos simulados ✓':'No hay partidos listos para simular'):'Listo: todo lo de prueba se borró');
+    if(acc==='limpiar')TOSUB='equipos';await cargarTorneo();}
+  catch(e){toast(e.message,true);b.disabled=false;}}
 async function tPagado(id,v,b){b.disabled=true;try{await rpc('torneo_equipo_pagado',{p_id:id,p_pagado:v});await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
 
 /* Grupos */

@@ -107,6 +107,7 @@
   .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--card-3);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;z-index:60;max-width:90vw;text-align:center;border:1px solid var(--line-2);pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.err{border-color:var(--bad)}
   body.juego-on .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
+  @media(max-width:520px){.solo-pc{display:none}}
   .hidden{display:none!important}
 </style>
 </head>
@@ -115,6 +116,7 @@
   <svg width="34" height="34" viewBox="-26 -26 52 52" aria-hidden="true"><rect x="-26" y="-26" width="52" height="52" rx="14" fill="#C6F432"/><circle r="15" fill="none" stroke="#0E1116" stroke-width="2.6"/><path d="M-15 0 C-5 -4 5 -4 15 0 M-4 -14.5 C3 -7 3 7 -4 14.5 M4 -14.5 C12 -5 13 5 9 11.5" stroke="#0E1116" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
   <h1 id="tit">Árbitros<small id="sub">Vóley Playa Tesalia</small></h1>
   <span class="sync hidden" id="sync"><i></i><span id="syncT">En vivo</span></span>
+  <a class="pill hidden" id="btnCamp" href="torneo.html?previa=1" target="_blank" rel="noopener" style="text-decoration:none">🏆 <span class="solo-pc">Campeonato</span></a>
   <button class="pill hidden" id="btnSalir" onclick="salir()">Salir</button>
 </div></div>
 <main class="wrap" id="app"><p class="muted center" style="padding:60px 0">Cargando…</p></main>
@@ -151,7 +153,7 @@ async function cargar(silencio){
   try{P=await rpc('arbitro_panel');}
   catch(e){if(/NO_ARBITRO/.test(e.message)){const {data}=await sb.auth.getSession();vLogin('El correo '+((data&&data.session&&data.session.user.email)||'')+' no está registrado como árbitro. Pídele al administrador que te agregue.');$('btnSalir').classList.remove('hidden');return;}
     if(!silencio)toast(e.message,true);return;}
-  $('btnSalir').classList.remove('hidden');$('sync').classList.remove('hidden');
+  $('btnSalir').classList.remove('hidden');$('sync').classList.remove('hidden');$('btnCamp').classList.toggle('hidden',!P.torneo);
   $('tit').innerHTML=esc(P.yo.nombre)+`<small>${P.torneo?esc(P.torneo.nombre):'Sin campeonato activo'}${P.yo.cancha?' · Cancha '+P.yo.cancha:''}</small>`;
   if(FILTRO===null)FILTRO=P.yo.cancha||0;
   if(VISTA==='juego'&&ACT){const p=partido(ACT);if(p&&p.estado==='en_vivo'){vJuego();return;}if(p&&p.estado==='final'){vFin();return;}}
@@ -178,7 +180,7 @@ function vInicio(){
   const lista=LISTA==='prox'?prox:hechos;let dia='';
   $('app').innerHTML=`<div class="home">
     <div class="izq"><div class="seg" style="margin-bottom:14px">${[0,...canchas].map(c=>`<button class="${FILTRO===c?'on':''}" onclick="FILTRO=${c};vInicio()">${c?'Cancha '+c:'Todas'}</button>`).join('')}</div>${ahora}
-      <button class="btn btn-ghost full" onclick="cargar()">↻ Actualizar</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn btn-ghost" href="torneo.html?previa=1" target="_blank" rel="noopener">🏆 Llaves y tablas</a><button class="btn btn-ghost" onclick="cargar()">↻ Actualizar</button></div></div>
     <div><div class="seg" style="margin-bottom:10px"><button class="${LISTA==='prox'?'on':''}" onclick="LISTA='prox';vInicio()">Por jugar<b>${prox.length}</b></button><button class="${LISTA==='fin'?'on':''}" onclick="LISTA='fin';vInicio()">Terminados<b>${hechos.length}</b></button></div>
       <div class="card lista">${lista.map(p=>{const d=TC.diaKey(p.programado),c=d!==dia?`<div class="dia">${esc(TC.fDia(p.programado))}</div>`:'';dia=d;return c+fila(p);}).join('')||'<div class="vacio">Nada por aquí.</div>'}</div></div>
   </div>`;

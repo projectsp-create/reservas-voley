@@ -149,6 +149,7 @@
   .bk-con path{fill:none;stroke:#3A4250;stroke-width:2}
   .bk-con.on path{stroke:var(--neon);stroke-width:2.5}
   .bk-camp.st{position:relative;left:auto;top:auto;width:100%;max-width:300px;height:auto;min-height:150px;margin:0 auto}
+  .previa-banner{position:sticky;top:0;z-index:45;background:var(--warn);color:#1a1300;font-size:12px;font-weight:800;text-align:center;padding:8px 12px;letter-spacing:.3px}
   .hidden{display:none!important}
 </style>
 </head>
@@ -168,18 +169,21 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pesos=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
 const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY);
+const PREVIA=new URLSearchParams(location.search).has('previa');
 let T=null,VISTA='inicio',DIA=null,GRUPO='A',CAMBIO=new Set(),CANAL=null,EN_VIVO=false,POLL=null;
 const eq=id=>T&&T.equipos.find(e=>e.id===id);
 const nomL=(p,l)=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b);return e?esc(e.nombre):`<span class="ph">${esc(TC.nombreFuente(l==='a'?p.fuente_a:p.fuente_b))}</span>`;};
 
 /* ---------- Datos ---------- */
 async function cargar(){
-  let r;try{r=await sb.rpc('torneo_publico');}catch(e){r={error:{message:'red'}};}
+  let r;try{r=await sb.rpc(PREVIA?'torneo_vista_previa':'torneo_publico');}catch(e){r={error:{message:'red'}};}
+  if(r.error&&PREVIA){$('cab').innerHTML='<h1 class="cond">Vista previa</h1><div class="meta">Solo para administradores.</div>';$('app').innerHTML='<div class="vacio">🔒 Para ver la vista previa entra primero al panel o a la app de árbitros en este mismo navegador.<br><a class="btn btn-primary btn-sm" style="margin-top:14px;display:inline-flex" href="admin.html">Ir al panel</a></div>';return;}
   if(r.error){if(!T)$('app').innerHTML='<div class="vacio">No se pudo cargar. Revisa tu conexión.<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="cargar()">Reintentar</button></div>';return;}
   if(!r.data){$('cab').innerHTML='<h1 class="cond">Campeonato</h1><div class="meta">Pronto anunciaremos el próximo campeonato.</div>';$('app').innerHTML='<div class="vacio">🏐 No hay un campeonato publicado en este momento.</div>';return;}
   T=r.data;T.partidos.forEach(p=>p.sets=p.sets||[]);
   document.title=T.torneo.nombre+' · Vóley Playa Tesalia';
-  $('tabs').classList.remove('hidden');pintar();conectar();
+  $('tabs').classList.remove('hidden');pintar();
+  if(PREVIA){if(!POLL)POLL=setInterval(()=>{if(!document.hidden)cargar();},20000);EN_VIVO=false;pintarEstado();}else conectar();
 }
 function aplicarCambio(n){
   if(!T||!n||n.torneo_id&&n.torneo_id!==T.torneo.id)return;
@@ -210,6 +214,7 @@ function pintar(){
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 function rangoFechas(t){const f=d=>TC.fDia(d+'T12:00:00-05:00');return t.fecha_inicio===t.fecha_fin?f(t.fecha_inicio):f(t.fecha_inicio)+' y '+f(t.fecha_fin);}
 function pintarCab(){
+  if(PREVIA&&!$('bannerPrevia')){const b=document.createElement('div');b.id='bannerPrevia';b.className='previa-banner';b.innerHTML='👁️ VISTA PREVIA · Solo la ven admins y árbitros. '+(T.torneo.publico?'Ya está publicado.':'Aún no está publicado.');document.body.prepend(b);}
   const t=T.torneo,vivos=T.partidos.filter(p=>p.estado==='en_vivo').length,pr=t.premios||[];
   $('cab').innerHTML=`${vivos?`<div style="margin-top:14px"><span class="vivo"><i></i>EN VIVO · ${vivos} PARTIDO${vivos>1?'S':''}</span></div>`:''}
     <h1 class="cond">${esc(t.nombre)}</h1><div class="meta">${esc(cap(rangoFechas(t)))} · ${t.inscritos} equipos</div>

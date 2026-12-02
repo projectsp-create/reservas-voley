@@ -336,7 +336,8 @@ function vTorneo(){
       <span class="badge ${t.publico?'b-Pagada':'b-Pendiente'}">${t.publico?'Publicado':'Sin publicar'}</span>
       ${t.bloquear_reservas?'<span class="badge b-Confirmada">Canchas bloqueadas para reservas</span>':''}
       ${TOR.reservasEnDias?`<span class="badge b-Cancelada">⚠️ ${TOR.reservasEnDias} reserva(s) esos días</span>`:''}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+    <a class="btn btn-primary full" style="margin-top:12px" href="torneo.html?previa=1" target="_blank" rel="noopener">👁️ Vista previa de la página ${t.publico?'':'(sin publicar)'}</a>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
       <button class="btn btn-ghost btn-sm" onclick="tCompartir('${base}torneo.html','Página del campeonato')">🔗 Link del público</button>
       <button class="btn btn-ghost btn-sm" onclick="tCompartir('${base}arbitro.html','App de árbitros')">🧑‍⚖️ Link árbitros</button></div></div>
   <div class="chips" style="display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px">${subs.map(([k,l])=>`<button class="chip ${TOSUB===k?'neon':''}" style="flex:none;cursor:pointer" onclick="TOSUB='${k}';vTorneo()">${l}</button>`).join('')}</div>

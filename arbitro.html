@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Árbitros">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-26 -26 52 52'%3E%3Crect x='-26' y='-26' width='52' height='52' rx='14' fill='%23C6F432'/%3E%3Ccircle r='15' fill='none' stroke='%230E1116' stroke-width='2.6'/%3E%3Cpath d='M-15 0 C-5 -4 5 -4 15 0 M-4 -14.5 C3 -7 3 7 -4 14.5 M4 -14.5 C12 -5 13 5 9 11.5' stroke='%230E1116' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="torneo-comun.js"></script>
+<title>Árbitros · Vóley Playa</title>
+<meta name="robots" content="noindex">
+<style>
+  body{min-height:100vh;min-height:100dvh}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  .top{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:10px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+  .top h1{flex:1;min-width:0;font-size:20px;font-weight:800;font-style:italic;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top h1 small{display:block;font-family:'Inter',sans-serif;font-style:normal;text-transform:none;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .pill{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+  .lbl{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .vs{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;color:#fff;line-height:1.05;text-transform:uppercase}
+  .fila{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+  .fila:first-child{border-top:0}
+  .fila .h{flex:0 0 58px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;color:var(--neon);line-height:1}
+  .fila .h small{display:block;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);font-weight:600}
+  .fila .t{flex:1;min-width:0;font-size:14px;color:#fff;font-weight:600}
+  .fila .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fila .r{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;color:#fff}
+  .jug{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg-2);border:1.5px solid var(--line-2);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;min-height:50px}
+  .jug.on{border-color:var(--neon);background:rgba(198,244,50,.08)}
+  .jug .ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line-2);flex:none;display:grid;place-items:center;font-size:14px;color:var(--neon-ink)}
+  .jug.on .ck{background:var(--neon);border-color:var(--neon)}
+  .jug .m{margin-left:auto;font-size:12px;color:#ff8fc7;font-weight:700}
+  .opc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opc button{border:1.5px solid var(--line-2);background:transparent;color:var(--ink);border-radius:12px;padding:14px 8px;font-weight:700;font-size:14px;cursor:pointer;min-height:52px}
+  .opc button.on{background:var(--neon);color:var(--neon-ink);border-color:var(--neon)}
+  /* Marcador */
+  .juego{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
+  .info{display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px;gap:8px}
+  .sets{display:flex;gap:6px;flex-wrap:wrap}
+  .sets span{font-size:12px;font-weight:700;border:1px solid var(--line-2);border-radius:999px;padding:3px 9px;color:var(--muted)}
+  .tablero{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:340px}
+  .lado{position:relative;border-radius:22px;border:2px solid var(--line-2);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s}
+  .lado:active{transform:scale(.98)}
+  .lado.a{border-color:rgba(198,244,50,.55)}.lado.b{border-color:rgba(255,107,61,.55)}
+  .lado .nom{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;text-transform:uppercase;color:#fff;text-align:center;line-height:1.05;min-height:42px;display:flex;align-items:center}
+  .lado .pts{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:min(30vw,150px);line-height:.9;font-variant-numeric:tabular-nums;margin:8px 0}
+  .lado.a .pts{color:var(--neon)}.lado.b .pts{color:var(--hot)}
+  .lado .sg{font-size:12px;color:var(--muted);font-weight:700}
+  .lado .saq{position:absolute;top:10px;right:10px;font-size:22px}
+  .lado .mas{font-size:12px;color:var(--muted);margin-top:4px}
+  .lado.off{opacity:.45;pointer-events:none}
+  .acciones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+  .acciones button{border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 6px;font-size:13px;font-weight:700;cursor:pointer;min-height:48px}
+  .aviso{margin:10px 0 0;padding:14px;border-radius:16px;background:rgba(198,244,50,.1);border:1.5px solid var(--neon);text-align:center}
+  .aviso b{font-family:'Barlow Condensed',sans-serif;font-size:24px;color:#fff;text-transform:uppercase}
+  .lado-cambio{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--hot);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;padding:16px 26px;border-radius:18px;z-index:50;box-shadow:var(--shadow);text-transform:uppercase;pointer-events:none;animation:pop 2.4s forwards}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+  .sync{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+  .sync.env i{background:var(--warn)}.sync.err i{background:var(--bad)}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--card-3);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;z-index:60;max-width:90vw;text-align:center;border:1px solid var(--line-2)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.err{border-color:var(--bad)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <svg width="34" height="34" viewBox="-26 -26 52 52" aria-hidden="true"><rect x="-26" y="-26" width="52" height="52" rx="14" fill="#C6F432"/><circle r="15" fill="none" stroke="#0E1116" stroke-width="2.6"/><path d="M-15 0 C-5 -4 5 -4 15 0 M-4 -14.5 C3 -7 3 7 -4 14.5 M4 -14.5 C12 -5 13 5 9 11.5" stroke="#0E1116" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+  <h1 id="tit">Árbitros<small id="sub">Vóley Playa Tesalia</small></h1>
+  <span class="sync hidden" id="sync"><i></i><span id="syncT">En vivo</span></span>
+  <button class="pill hidden" id="btnSalir" onclick="salir()">Salir</button>
+</div></div>
+<main class="wrap" id="app"><p class="muted center" style="padding:60px 0">Cargando…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY);
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',3000);}
+async function rpc(fn,args){
+  let r;try{r=await sb.rpc(fn,args||{});}catch(e){throw new Error('Sin conexión. Intenta de nuevo.');}
+  if(r.error){const m=r.error.message||'';if(/JWT|token/i.test(m)){await sb.auth.signOut();vLogin('Tu sesión venció. Entra de nuevo.');throw new Error('Sesión vencida');}
+    throw new Error(/fetch|network|Failed/i.test(m)?'Sin conexión. Intenta de nuevo.':m);}
+  return r.data;}
+
+let P=null,VISTA='inicio',ACT=null,FILTRO=null,SEL={},SAQ=-1,COLA=Promise.resolve(),PEND=0,LOCK=null;
+const eq=id=>P&&P.equipos.find(e=>e.id===id);
+const nom=(p,l)=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b);return e?e.nombre:TC.nombreFuente(l==='a'?p.fuente_a:p.fuente_b);};
+const partido=id=>P.partidos.find(p=>p.id===id);
+
+/* ---------- Acceso ---------- */
+function vLogin(msg){
+  VISTA='login';$('btnSalir').classList.add('hidden');$('sync').classList.add('hidden');
+  $('app').innerHTML=`<div class="card" style="margin-top:28px;text-align:center">
+    <div style="font-size:44px">🧑‍⚖️</div><h2 style="margin:6px 0">App de árbitros</h2>
+    <p class="muted" style="margin-top:0">${esc(msg||'Entra con la cuenta de Google que registró el administrador.')}</p>
+    <button class="btn btn-primary full" onclick="google()">Entrar con Google</button></div>`;}
+async function google(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(error.message,true);}
+async function salir(){try{await sb.auth.signOut();}catch(e){}P=null;vLogin();}
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!P)cargar();});
+
+async function cargar(silencio){
+  try{P=await rpc('arbitro_panel');}
+  catch(e){if(/NO_ARBITRO/.test(e.message)){const {data}=await sb.auth.getSession();vLogin('El correo '+((data&&data.session&&data.session.user.email)||'')+' no está registrado como árbitro. Pídele al administrador que te agregue.');$('btnSalir').classList.remove('hidden');return;}
+    if(!silencio)toast(e.message,true);return;}
+  $('btnSalir').classList.remove('hidden');$('sync').classList.remove('hidden');
+  $('tit').innerHTML=esc(P.yo.nombre)+`<small>${P.torneo?esc(P.torneo.nombre):'Sin campeonato activo'}${P.yo.cancha?' · Cancha '+P.yo.cancha:''}</small>`;
+  if(FILTRO===null)FILTRO=P.yo.cancha||0;
+  if(VISTA==='juego'&&ACT){const p=partido(ACT);if(p&&p.estado==='en_vivo'){vJuego();return;}if(p&&p.estado==='final'){vFin();return;}}
+  if(VISTA==='previa'&&ACT)return;
+  vInicio();
+}
+
+/* ---------- Inicio: partidos de mi cancha ---------- */
+function vInicio(){
+  VISTA='inicio';ACT=null;soltarPantalla();
+  if(!P.torneo){$('app').innerHTML='<div class="card"><p class="muted center" style="margin:0">No hay campeonato activo.</p></div>';return;}
+  const ps=P.partidos.filter(p=>!FILTRO||p.cancha===FILTRO);
+  const vivo=ps.find(p=>p.estado==='en_vivo');
+  const sig=ps.find(p=>p.estado==='programado'&&p.equipo_a&&p.equipo_b);
+  const prox=ps.filter(p=>p.estado==='programado').slice(0,12),hechos=ps.filter(p=>p.estado==='final').slice(-8).reverse();
+  const canchas=Array.from({length:P.canchas||2},(_,i)=>i+1);
+  const tarjeta=(p,tit,boton,accion)=>`<div class="card" style="border-color:${p.estado==='en_vivo'?'var(--bad)':'rgba(198,244,50,.45)'}">
+    <div class="lbl">${tit} · Cancha ${p.cancha} · ${esc(TC.fHora(p.programado))}</div>
+    <div class="muted" style="font-size:12px;margin:4px 0 8px">${esc(TC.nombreCodigo(p.codigo))} · ${esc(TC.reglaTexto(P.torneo.reglas[p.fase]))}</div>
+    <div class="vs">${esc(nom(p,'a'))}</div><div class="muted" style="font-weight:700;margin:2px 0">vs</div><div class="vs">${esc(nom(p,'b'))}</div>
+    <button class="btn btn-primary full" style="margin-top:14px;min-height:54px;font-size:17px" onclick="${accion}('${p.id}')">${boton}</button></div>`;
+  $('app').innerHTML=`<div style="display:flex;gap:6px;overflow-x:auto;margin-top:14px">${[0,...canchas].map(c=>`<button class="chip ${FILTRO===c?'neon':''}" style="flex:none;cursor:pointer" onclick="FILTRO=${c};vInicio()">${c?'Cancha '+c:'Todas'}</button>`).join('')}</div>
+    ${vivo?tarjeta(vivo,'🔴 En juego','Seguir marcando','abrirJuego'):''}
+    ${!vivo&&sig?tarjeta(sig,'Siguiente partido','Preparar partido','previa'):''}
+    ${!vivo&&!sig?`<div class="card"><p class="muted center" style="margin:0">${prox.length?'Los próximos partidos de esta cancha esperan resultados anteriores.':'No hay partidos pendientes en esta cancha. ✓'}</p></div>`:''}
+    <div class="card"><div class="lbl" style="margin-bottom:6px">Próximos</div>${prox.map(fila).join('')||'<p class="muted" style="margin:0">—</p>'}</div>
+    ${hechos.length?`<div class="card"><div class="lbl" style="margin-bottom:6px">Terminados</div>${hechos.map(fila).join('')}</div>`:''}
+    <button class="btn btn-ghost full" onclick="cargar()">↻ Actualizar</button><div style="height:30px"></div>`;
+}
+function fila(p){const g=TC.setsGanados(p.sets);
+  return `<div class="fila" onclick="${p.estado==='en_vivo'?'abrirJuego':p.estado==='final'?'verFinal':'previa'}('${p.id}')"><div class="h">${esc(TC.horaCorta(p.programado).h)}<span style="font-size:11px;font-family:Inter,sans-serif;color:var(--muted)">${TC.horaCorta(p.programado).ap}</span><small>${esc(TC.diaSem(p.programado))} · C${p.cancha}</small></div>
+    <div class="t"><div style="font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase">${esc(TC.nombreCodigo(p.codigo))}</div><div>${esc(nom(p,'a'))}</div><div>${esc(nom(p,'b'))}</div></div><div class="r">${p.estado==='programado'?'›':p.estado==='en_vivo'?'<span style="color:var(--bad);font-size:14px">● vivo</span>':g[0]+'-'+g[1]}</div></div>`;}
+
+/* ---------- Previa: 4 en cancha (con al menos una mujer) y saque ---------- */
+function previa(id){
+  const p=partido(id);if(!p)return;
+  if(!p.equipo_a||!p.equipo_b){toast('Todavía no se sabe quiénes juegan.',true);return;}
+  ACT=id;VISTA='previa';SAQ=-1;
+  SEL={a:eq(p.equipo_a).jugadores.slice(0,4).map(j=>j.id),b:eq(p.equipo_b).jugadores.slice(0,4).map(j=>j.id)};
+  pintarPrevia();}
+function pintarPrevia(){
+  const p=partido(ACT),ok=l=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b),s=SEL[l];return s.length===4&&e.jugadores.some(j=>s.includes(j.id)&&j.sexo==='M');};
+  const bloque=l=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b),s=SEL[l],m=e.jugadores.some(j=>s.includes(j.id)&&j.sexo==='M');
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="vs" style="font-size:22px">${esc(e.nombre)}</div><span class="muted" style="font-size:12px;font-weight:700">${s.length}/4</span></div>
+      <p class="muted" style="font-size:12px;margin:4px 0 10px">Toca para elegir los 4 que arrancan.${s.length===4&&!m?' <b style="color:var(--bad)">Falta una mujer en cancha.</b>':''}</p>
+      ${e.jugadores.map(j=>`<button class="jug ${s.includes(j.id)?'on':''}" onclick="togJ('${l}','${j.id}')"><span class="ck">${s.includes(j.id)?'✓':''}</span>${esc(j.nombre)}${j.sexo==='M'?'<span class="m">♀ Mujer</span>':''}</button>`).join('')}</div>`;};
+  const listo=ok('a')&&ok('b')&&SAQ>=0;
+  $('app').innerHTML=`<button class="pill" style="margin-top:14px" onclick="vInicio()">← Volver</button>
+    <div class="lbl" style="margin-top:12px">${esc(TC.nombreCodigo(p.codigo))} · Cancha ${p.cancha} · ${esc(TC.fHora(p.programado))}</div>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">${esc(TC.reglaTexto(P.torneo.reglas[p.fase]))}</p>
+    ${bloque('a')}${bloque('b')}
+    <div class="card"><div class="lbl" style="margin-bottom:8px">¿Quién saca primero?</div>
+      <div class="opc"><button class="${SAQ===0?'on':''}" onclick="SAQ=0;pintarPrevia()">${esc(nom(p,'a'))}</button><button class="${SAQ===1?'on':''}" onclick="SAQ=1;pintarPrevia()">${esc(nom(p,'b'))}</button></div></div>
+    <button class="btn btn-primary full" style="min-height:56px;font-size:18px" ${listo?'':'disabled'} onclick="empezar(this)">▶ Empezar partido</button>
+    <p class="muted center" style="font-size:12px">${listo?'Al empezar, el público lo ve EN VIVO.':'Elige 4 por equipo (con al menos una mujer) y quién saca.'}</p><div style="height:30px"></div>`;}
+function togJ(l,id){const s=SEL[l];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=4){toast('Ya hay 4 en cancha. Quita uno primero.');return;}s.push(id);}pintarPrevia();}
+async function empezar(b){b.disabled=true;
+  try{await rpc('arbitro_empezar',{p_id:ACT,p_a:SEL.a,p_b:SEL.b,p_saque:SAQ});await cargar(true);abrirJuego(ACT);toast('¡A jugar! 🏐');}
+  catch(e){toast(e.message,true);b.disabled=false;}}
+
+/* ---------- Marcador ---------- */
+function abrirJuego(id){ACT=id;VISTA='juego';pedirPantalla();vJuego();}
+function vJuego(){
+  const p=partido(ACT);if(!p)return vInicio();
+  if(p.estado==='final')return vFin();
+  const r=P.torneo.reglas[p.fase],meta=TC.metaSet(p,P.torneo.reglas),a=p.actual[0],b=p.actual[1],listo=TC.setListo(a,b,meta,r.alargue),g=TC.setsGanados(p.sets);
+  const ga=a>b?'a':'b',fs=g.slice();if(listo){ga==='a'?fs[0]++:fs[1]++;}
+  const necesita=r.sets===1?1:2,finP=listo&&Math.max(fs[0],fs[1])>=necesita;
+  const lado=l=>{const i=l==='a'?0:1,pts=p.actual[i];return `<div class="lado ${l} ${listo?'off':''}" role="button" aria-label="Punto para ${esc(nom(p,l))}" onclick="punto(${i})">
+    ${p.saque===i?'<span class="saq" title="Saca">🏐</span>':''}<div class="nom">${esc(nom(p,l))}</div><div class="pts">${pts}</div><div class="sg">Sets: ${g[i]}</div><div class="mas">Toca para sumar</div></div>`;};
+  $('app').innerHTML=`<div class="juego"><div class="info">
+      <button class="pill" onclick="vInicio()">← Partidos</button>
+      <div style="text-align:right"><div class="lbl">Set ${p.sets.length+1} · a ${meta}${r.alargue?' (por 2)':''}</div><div class="sets">${p.sets.map((s,i)=>`<span>S${i+1} ${s[0]}-${s[1]}</span>`).join('')}</div></div></div>
+    <div class="tablero">${lado('a')}${lado('b')}</div>
+    ${listo?`<div class="aviso"><b>${finP?'¡Partido para '+esc(nom(p,ga))+'!':'Set para '+esc(nom(p,ga))}</b><div class="muted" style="margin:4px 0 10px">${a}-${b}${finP?' · Se publica el resultado final':' · Revisa y confirma'}</div>
+      <button class="btn btn-primary full" style="min-height:54px;font-size:17px" onclick="cerrarSet(this)">${finP?'✓ Terminar partido':'✓ Confirmar set'}</button></div>`:''}
+    <div class="acciones"><button onclick="deshacer()">↶ Deshacer</button><button onclick="cambiarSaque()">🏐 Cambiar saque</button><button onclick="cambios()">🔁 Cambios</button></div>
+    <p class="muted center" style="font-size:12px;margin:0 0 20px">Cambio de lado cada ${meta>=21?7:5} puntos · Árbitro: ${esc(p.arbitro||P.yo.nombre)}</p></div>`;
+}
+function encolar(fn){PEND++;estadoSync();COLA=COLA.then(fn).catch(async e=>{toast(e.message,true);await cargar(true);}).finally(()=>{PEND--;estadoSync();});return COLA;}
+function estadoSync(err){const s=$('sync');s.className='sync'+(err?' err':PEND?' env':'');$('syncT').textContent=err?'Sin conexión':PEND?'Enviando…':'En vivo';}
+function punto(i){
+  const p=partido(ACT);if(!p||p.estado!=='en_vivo')return;
+  const r=P.torneo.reglas[p.fase],meta=TC.metaSet(p,P.torneo.reglas);
+  if(TC.setListo(p.actual[0],p.actual[1],meta,r.alargue))return;
+  p.hist=(p.hist||[]).concat([[i,p.saque]]);p.actual=p.actual.slice();p.actual[i]++;p.saque=i;   // se ve al instante; la base confirma
+  if(navigator.vibrate)navigator.vibrate(25);
+  const tot=p.actual[0]+p.actual[1],cada=meta>=21?7:5;
+  if(tot%cada===0&&!TC.setListo(p.actual[0],p.actual[1],meta,r.alargue))avisoLado();
+  vJuego();
+  encolar(async()=>{const x=await rpc('arbitro_punto',{p_id:ACT,p_lado:i});const q=partido(ACT);if(q&&x&&x.actual&&PEND<=1){q.actual=x.actual;}});
+}
+function avisoLado(){const d=document.createElement('div');d.className='lado-cambio';d.textContent='🔄 Cambio de lado';document.body.appendChild(d);setTimeout(()=>d.remove(),2500);if(navigator.vibrate)navigator.vibrate([80,60,80]);}
+function deshacer(){
+  const p=partido(ACT);if(!p||!(p.hist||[]).length){toast('No hay puntos para deshacer en este set');return;}
+  const u=p.hist[p.hist.length-1];p.hist=p.hist.slice(0,-1);p.actual=p.actual.slice();p.actual[u[0]]=Math.max(0,p.actual[u[0]]-1);p.saque=u[1];vJuego();
+  encolar(()=>rpc('arbitro_deshacer',{p_id:ACT}));}
+function cambiarSaque(){const p=partido(ACT);if(!p)return;p.saque=p.saque===0?1:0;vJuego();encolar(()=>rpc('arbitro_saque',{p_id:ACT,p_lado:p.saque}));}
+async function cerrarSet(b){b.disabled=true;await COLA;
+  try{const r=await rpc('arbitro_cerrar_set',{p_id:ACT});await cargar(true);if(r.final){vFin();}else{toast('Set confirmado ✓');vJuego();}}
+  catch(e){toast(e.message,true);b.disabled=false;await cargar(true);}}
+function cambios(){
+  const p=partido(ACT);if(!p)return;VISTA='previa';
+  SEL={a:(p.en_cancha.a||[]).slice(),b:(p.en_cancha.b||[]).slice()};SAQ=p.saque;
+  pintarPrevia();
+  const b=document.querySelector('#app .btn-primary');b.textContent='Guardar cambios';b.onclick=async()=>{b.disabled=true;
+    try{await rpc('arbitro_alineacion',{p_id:ACT,p_a:SEL.a,p_b:SEL.b});await cargar(true);abrirJuego(ACT);toast('Cambios guardados ✓');}catch(e){toast(e.message,true);b.disabled=false;}};
+  document.querySelector('#app .pill').onclick=()=>abrirJuego(ACT);
+  document.querySelectorAll('#app .card')[2].classList.add('hidden');}
+function vFin(){
+  soltarPantalla();const p=partido(ACT);VISTA='fin';const g=TC.setsGanados(p.sets),w=g[0]>g[1]?'a':'b';
+  $('app').innerHTML=`<div class="card" style="margin-top:20px;text-align:center;border-color:var(--neon)"><div style="font-size:44px">🏆</div>
+    <div class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Terminado</div><div class="vs" style="margin:8px 0">${esc(nom(p,w))}</div>
+    <div style="font-size:16px">gana <b>${Math.max(...g)}-${Math.min(...g)}</b></div><div class="muted" style="margin-top:4px">${p.sets.map(s=>s[0]+'-'+s[1]).join(' · ')}</div>
+    <p class="muted" style="font-size:13px">El resultado ya está publicado y las tablas se actualizaron.</p>
+    <button class="btn btn-primary full" style="min-height:54px" onclick="vInicio()">Siguiente partido →</button></div>`;}
+function verFinal(id){ACT=id;vFin();}
+
+/* Pantalla encendida mientras se marca */
+async function pedirPantalla(){try{if('wakeLock' in navigator&&!LOCK)LOCK=await navigator.wakeLock.request('screen');}catch(e){}}
+function soltarPantalla(){try{if(LOCK){LOCK.release();LOCK=null;}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(VISTA==='juego')pedirPantalla();if(P)cargar(true);}});
+window.addEventListener('online',()=>estadoSync());window.addEventListener('offline',()=>estadoSync(true));
+
+(async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)cargar();else vLogin();})();
+setInterval(()=>{if(P&&VISTA==='inicio'&&!document.hidden)cargar(true);},20000);
+</script>
+</body>
+</html>

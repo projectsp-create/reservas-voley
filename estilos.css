@@ -57,13 +57,13 @@
 
   /* ---------- Formularios ---------- */
   label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.6px}
-  input[type=text],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:12px 13px;border:1.5px solid var(--line-2);border-radius:11px;background:var(--bg-2);color:var(--ink);outline:none;color-scheme:dark}
+  input:not([type]),input[type=text],input[type=email],input[type=time],input[type=datetime-local],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:12px 13px;border:1.5px solid var(--line-2);border-radius:11px;background:var(--bg-2);color:var(--ink);outline:none;color-scheme:dark}
   input::placeholder{color:var(--dim)}
   input:focus,select:focus,textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px var(--neon-glow)}
   select option{background:var(--card)}
   .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-width:0}
   /* iPhone/Safari: los campos de fecha traen un ancho mínimo propio y se montan sobre el campo vecino */
-  input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:47px;line-height:1.2}
+  input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:47px;line-height:1.2}
   input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
   input,select,textarea{max-width:100%;box-sizing:border-box}
 

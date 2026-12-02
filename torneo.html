@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<meta name="description" content="Grupos, partidos y resultados en vivo del campeonato de vóley playa en Tesalia.">
+<meta property="og:title" content="Campeonato de Vóley Playa · Tesalia">
+<meta property="og:description" content="Sigue en vivo los partidos, grupos y llaves.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-26 -26 52 52'%3E%3Crect x='-26' y='-26' width='52' height='52' rx='14' fill='%23C6F432'/%3E%3Ccircle r='15' fill='none' stroke='%230E1116' stroke-width='2.6'/%3E%3Cpath d='M-15 0 C-5 -4 5 -4 15 0 M-4 -14.5 C3 -7 3 7 -4 14.5 M4 -14.5 C12 -5 13 5 9 11.5' stroke='%230E1116' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="torneo-comun.js"></script>
+<title>Campeonato · Vóley Playa Tesalia</title>
+<style>
+  body{min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  .cond{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase}
+  .hero{position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 0 22px;background:radial-gradient(120% 90% at 85% -10%,rgba(198,244,50,.22),transparent 60%),radial-gradient(90% 80% at -10% 110%,rgba(255,107,61,.16),transparent 60%),var(--bg);border-bottom:1px solid var(--line)}
+  .hero .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;border:1px solid var(--line-2);border-radius:10px;padding:6px 10px}
+  .hero h1{font-size:clamp(34px,9vw,54px);line-height:.95;color:#fff;margin:14px 0 6px;font-style:italic}
+  .hero .meta{color:var(--muted);font-size:14px}
+  .vivo{display:inline-flex;align-items:center;gap:7px;background:rgba(255,92,92,.14);color:#ff7d7d;border:1px solid rgba(255,92,92,.4);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;letter-spacing:.6px}
+  .vivo i{width:8px;height:8px;border-radius:50%;background:#ff5c5c;animation:lat 1.2s infinite}
+  @keyframes lat{50%{opacity:.25}}
+  .premios{display:flex;gap:8px;overflow-x:auto;margin-top:14px;scrollbar-width:none}.premios::-webkit-scrollbar{display:none}
+  .premio{flex:none;border:1px solid var(--line-2);border-radius:14px;padding:9px 12px;background:rgba(23,28,36,.7);min-width:110px}
+  .premio .p{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.6px}
+  .premio .v{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:#fff;line-height:1.05}
+  .premio.oro{border-color:rgba(198,244,50,.6)}.premio.oro .v{color:var(--neon)}
+  .tabs{position:sticky;top:0;z-index:30;background:rgba(14,17,22,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.tabs .wrap::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;padding:9px 13px;border-radius:10px;cursor:pointer}
+  .tabs button.on{background:var(--neon);color:var(--neon-ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+  .h2{font-size:22px;color:#fff;margin:22px 0 8px;display:flex;align-items:center;gap:10px}
+  .lbl{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  /* partido en vivo */
+  .live{border-color:rgba(255,92,92,.45);background:linear-gradient(180deg,rgba(255,92,92,.07),transparent 70%),var(--card)}
+  .live .eq{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .live .eq .n{flex:1;min-width:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live .eq .s{display:flex;gap:6px}
+  .live .eq .s span{width:28px;text-align:center;color:var(--muted);font-weight:700;font-size:14px}
+  .live .eq .s span.w{color:#fff}
+  .live .eq .pt{width:64px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;line-height:1;color:var(--neon);border-radius:12px;background:var(--bg-2)}
+  .live .eq.b .pt{color:var(--hot)}
+  .saq{font-size:15px;width:18px;text-align:center}
+  .flash{animation:fl .9s}
+  @keyframes fl{0%{background:rgba(198,244,50,.45);transform:scale(1.08)}100%{background:var(--bg-2);transform:scale(1)}}
+  /* lista de partidos */
+  .m{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .m:first-child{border-top:0}
+  .m .h{flex:0 0 62px;text-align:center;white-space:nowrap}
+  .m .h i{font-style:normal;font-size:11px;font-family:'Inter',sans-serif;font-weight:700;color:var(--muted);margin-left:1px}
+  .m .h b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;color:#fff;line-height:1}
+  .m .h small{font-size:10px;color:var(--muted);font-weight:700}
+  .m .tt{flex:1;min-width:0}
+  .m .tt .f{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .m .tt .e{display:flex;justify-content:space-between;gap:8px;font-weight:600;color:var(--ink);font-size:15px;margin-top:2px}
+  .m .tt .e span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m .tt .e.gana{color:#fff;font-weight:800}.m .tt .e.pierde{color:var(--muted)}
+  .m .tt .e .r{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;flex:none}
+  .m .tt .ph{color:var(--dim);font-style:italic;font-weight:500}
+  .m .det{font-size:11px;color:var(--muted);margin-top:2px}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+  .chip{cursor:pointer;flex:none}
+  table.t{width:100%;border-collapse:collapse;font-size:14px}
+  table.t th{font-size:11px;color:var(--muted);font-weight:700;padding:8px 4px;text-align:center}
+  table.t th:nth-child(2){text-align:left}
+  table.t td{padding:10px 4px;border-top:1px solid var(--line);text-align:center;color:var(--ink)}
+  table.t td:nth-child(2){text-align:left;font-weight:700;color:#fff;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.t tr.pasa td:first-child{color:var(--neon);font-weight:800}
+  table.t tr.pasa{background:rgba(198,244,50,.05)}
+  .leyenda{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(198,244,50,.5);margin-right:5px;vertical-align:-1px}
+  /* llaves */
+  .bracket{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+  .col{flex:0 0 220px;scroll-snap-align:start}
+  .col .lbl{margin-bottom:8px}
+  .bx{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .bx .ln{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;font-size:14px;font-weight:600}
+  .bx .ln+.ln{border-top:1px solid var(--line)}
+  .bx .ln.w{color:#fff;font-weight:800}.bx .ln.l{color:var(--muted)}
+  .bx .ln .ph{color:var(--dim);font-style:italic;font-weight:500;font-size:13px}
+  .bx .ft{font-size:10px;color:var(--muted);padding:5px 11px;background:var(--bg-2);font-weight:700;letter-spacing:.4px}
+  .bx.vivo-b{border-color:rgba(255,92,92,.5)}
+  .podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin-top:10px}
+  .podio div{text-align:center;border-radius:14px 14px 4px 4px;padding:12px 6px;background:var(--card-2);border:1px solid var(--line-2)}
+  .podio .p1{background:linear-gradient(180deg,rgba(198,244,50,.25),var(--card-2));border-color:var(--neon);padding-top:22px}
+  .podio b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;color:#fff;text-transform:uppercase;line-height:1.05}
+  .equipo{cursor:pointer}
+  .vacio{text-align:center;color:var(--muted);padding:26px 10px}
+  .regl{white-space:pre-line;color:var(--ink);font-size:14px;line-height:1.6}
+  .pie{text-align:center;color:var(--dim);font-size:12px;padding:24px 0 40px}
+  .estado{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:5px 10px;display:flex;gap:6px;align-items:center;z-index:40}
+  .estado i{width:7px;height:7px;border-radius:50%;background:var(--warn)}.estado.ok i{background:var(--ok)}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:var(--card);border:1px solid var(--line-2);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow:auto}
+  @media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:22px}}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <a class="back" href="./">← Reservar cancha</a>
+  <div id="cab"><h1 class="cond">Campeonato</h1><div class="meta">Cargando…</div></div>
+</div></header>
+<nav class="tabs hidden" id="tabs"><div class="wrap">
+  <button data-v="inicio" class="on">Inicio</button><button data-v="partidos">Partidos</button><button data-v="grupos">Grupos</button><button data-v="llaves">Llaves</button><button data-v="equipos">Equipos</button><button data-v="info">Info</button>
+</div></nav>
+<main class="wrap" id="app"></main>
+<div class="estado hidden" id="estado"><i></i><span id="estadoT">Conectando…</span></div>
+<div id="modal"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pesos=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
+const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY);
+let T=null,VISTA='inicio',DIA=null,GRUPO='A',CAMBIO=new Set(),CANAL=null,EN_VIVO=false,POLL=null;
+const eq=id=>T&&T.equipos.find(e=>e.id===id);
+const nomL=(p,l)=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b);return e?esc(e.nombre):`<span class="ph">${esc(TC.nombreFuente(l==='a'?p.fuente_a:p.fuente_b))}</span>`;};
+
+/* ---------- Datos ---------- */
+async function cargar(){
+  let r;try{r=await sb.rpc('torneo_publico');}catch(e){r={error:{message:'red'}};}
+  if(r.error){if(!T)$('app').innerHTML='<div class="vacio">No se pudo cargar. Revisa tu conexión.<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="cargar()">Reintentar</button></div>';return;}
+  if(!r.data){$('cab').innerHTML='<h1 class="cond">Campeonato</h1><div class="meta">Pronto anunciaremos el próximo campeonato.</div>';$('app').innerHTML='<div class="vacio">🏐 No hay un campeonato publicado en este momento.</div>';return;}
+  T=r.data;T.partidos.forEach(p=>p.sets=p.sets||[]);
+  document.title=T.torneo.nombre+' · Vóley Playa Tesalia';
+  $('tabs').classList.remove('hidden');pintar();conectar();
+}
+function aplicarCambio(n){
+  if(!T||!n||n.torneo_id&&n.torneo_id!==T.torneo.id)return;
+  const i=T.partidos.findIndex(p=>p.id===n.id);
+  if(i<0){cargar();return;}
+  const v=T.partidos[i],cambioPts=JSON.stringify(v.actual)!==JSON.stringify(n.actual)||JSON.stringify(v.sets)!==JSON.stringify(n.sets);
+  T.partidos[i]=Object.assign({},v,n);if(cambioPts)CAMBIO.add(n.id);
+  if(!document.querySelector('.modal'))pintar();CAMBIO.clear();
+}
+function conectar(){
+  if(CANAL||!sb.channel)return;
+  CANAL=sb.channel('torneo-'+T.torneo.id).on('postgres_changes',{event:'*',schema:'public',table:'torneo_partidos'},pl=>{
+    if(pl.eventType==='UPDATE')aplicarCambio(pl.new);else cargar();}).subscribe(st=>{
+      EN_VIVO=st==='SUBSCRIBED';pintarEstado();
+      if(EN_VIVO){clearInterval(POLL);POLL=null;}
+      else if(!POLL)POLL=setInterval(()=>{if(!document.hidden)cargar();},20000);});
+  setTimeout(()=>{if(!EN_VIVO&&!POLL){POLL=setInterval(()=>{if(!document.hidden)cargar();},20000);pintarEstado();}},8000);
+}
+function pintarEstado(){const e=$('estado');e.classList.remove('hidden');e.className='estado'+(EN_VIVO?' ok':'');$('estadoT').textContent=EN_VIVO?'En vivo':'Actualiza cada 20 s';}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T)cargar();});
+
+/* ---------- Pintar ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));pintar();window.scrollTo({top:$('tabs').offsetTop,behavior:'smooth'});});
+function pintar(){
+  pintarCab();
+  ({inicio:vInicio,partidos:vPartidos,grupos:vGrupos,llaves:vLlaves,equipos:vEquipos,info:vInfo})[VISTA]();
+}
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function rangoFechas(t){const f=d=>TC.fDia(d+'T12:00:00-05:00');return t.fecha_inicio===t.fecha_fin?f(t.fecha_inicio):f(t.fecha_inicio)+' y '+f(t.fecha_fin);}
+function pintarCab(){
+  const t=T.torneo,vivos=T.partidos.filter(p=>p.estado==='en_vivo').length,pr=t.premios||[];
+  $('cab').innerHTML=`${vivos?`<div style="margin-top:14px"><span class="vivo"><i></i>EN VIVO · ${vivos} PARTIDO${vivos>1?'S':''}</span></div>`:''}
+    <h1 class="cond">${esc(t.nombre)}</h1><div class="meta">${esc(cap(rangoFechas(t)))} · ${t.inscritos} equipos</div>
+    ${pr.length?`<div class="premios">${pr.map(p=>`<div class="premio ${p.puesto===1?'oro':''}"><div class="p">${p.puesto===1?'🏆 ':''}${p.puesto}° PUESTO</div><div class="v">${pesos(p.valor)}</div>${p.extra?`<div style="font-size:11px;color:var(--muted);margin-top:2px;max-width:160px">+ ${esc(p.extra)}</div>`:''}</div>`).join('')}</div>`:''}`;
+}
+function filaM(p){
+  const g=TC.setsGanados(p.sets),fin=p.estado==='final',vivo=p.estado==='en_vivo',wa=fin&&g[0]>g[1],wb=fin&&g[1]>g[0];
+  const r=l=>p.estado==='programado'?'':`<span class="r">${l==='a'?g[0]:g[1]}${vivo?` <small style="color:var(--neon);font-size:14px">(${p.actual[l==='a'?0:1]})</small>`:''}</span>`;
+  const hc=TC.horaCorta(p.programado);
+  return `<div class="m"><div class="h"><b>${esc(hc.h)}<i>${hc.ap}</i></b><small>${vivo?'<span style="color:#ff5c5c">● VIVO</span>':esc(TC.diaSem(p.programado))+' · C'+p.cancha}</small></div>
+    <div class="tt"><div class="f">${esc(TC.nombreCodigo(p.codigo))}${vivo?' · Cancha '+p.cancha:''}</div>
+      <div class="e ${wa?'gana':wb?'pierde':''}"><span>${nomL(p,'a')}</span>${r('a')}</div><div class="e ${wb?'gana':wa?'pierde':''}"><span>${nomL(p,'b')}</span>${r('b')}</div>
+      ${fin?`<div class="det">${p.sets.map(s=>s[0]+'-'+s[1]).join(' · ')}${p.wo?' · W.O.':''}</div>`:''}</div></div>`;
+}
+function tarjetaVivo(p){
+  const g=TC.setsGanados(p.sets),fl=CAMBIO.has(p.id)?' flash':'',meta=TC.metaSet(p,T.torneo.reglas);
+  const eqL=(l,i)=>`<div class="eq ${l}"><span class="saq">${p.saque===i?'🏐':''}</span><span class="n">${nomL(p,l)}</span>
+    <span class="s">${p.sets.map(s=>`<span class="${s[i]>s[1-i]?'w':''}">${s[i]}</span>`).join('')}</span><span class="pt${fl}">${p.actual[i]}</span></div>`;
+  return `<div class="card live"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="vivo"><i></i>EN VIVO</span>
+    <span class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Cancha ${p.cancha}</span></div>
+    ${eqL('a',0)}${eqL('b',1)}<div class="lbl" style="text-align:right">Set ${p.sets.length+1} a ${meta} · sets ${g[0]}-${g[1]}</div></div>`;
+}
+function campeones(){
+  const F=T.partidos.find(p=>p.codigo==='F'),T3=T.partidos.find(p=>p.codigo==='T');
+  if(!F||F.estado!=='final')return'';
+  const w=TC.ganador(F),s=w===F.equipo_a?F.equipo_b:F.equipo_a,t3=T3&&T3.estado==='final'?TC.ganador(T3):null;
+  return `<div class="card" style="border-color:var(--neon);text-align:center"><div style="font-size:42px">🏆</div><div class="lbl">Campeón</div>
+    <div class="cond" style="font-size:36px;color:var(--neon);line-height:1;margin:4px 0">${esc(eq(w).nombre)}</div>
+    <div class="podio"><div><span class="lbl">2°</span><b>${esc(eq(s).nombre)}</b></div><div class="p1"><span class="lbl" style="color:var(--neon)">1°</span><b>${esc(eq(w).nombre)}</b></div><div><span class="lbl">3°</span><b>${t3?esc(eq(t3).nombre):'—'}</b></div></div></div>`;
+}
+function vInicio(){
+  const ps=T.partidos;
+  if(!ps.length){$('app').innerHTML=`<div class="card" style="margin-top:18px"><div class="lbl">Inscripciones</div><div class="cond" style="font-size:34px;color:#fff">${T.torneo.inscritos} / ${T.torneo.cupos} equipos</div>
+    <p class="muted" style="margin:6px 0 0">Muy pronto el sorteo de grupos y el calendario de partidos. Inscripción: <b style="color:#fff">${pesos(T.torneo.inscripcion)}</b> por equipo.</p></div>${T.equipos.length?`<div class="card"><div class="lbl" style="margin-bottom:6px">Equipos inscritos</div>${T.equipos.map(e=>`<div style="padding:7px 0;border-top:1px solid var(--line);color:#fff;font-weight:600">${esc(e.nombre)}</div>`).join('')}</div>`:''}`;return;}
+  const vivos=ps.filter(p=>p.estado==='en_vivo'),prox=ps.filter(p=>p.estado==='programado').slice(0,4),ult=ps.filter(p=>p.estado==='final').sort((a,b)=>(b.termino||'').localeCompare(a.termino||'')).slice(0,6);
+  $('app').innerHTML=campeones()+
+    (vivos.length?`<h2 class="h2 cond">🔴 Ahora</h2>${vivos.map(tarjetaVivo).join('')}`:'')+
+    (prox.length?`<h2 class="h2 cond">Próximos partidos</h2><div class="card">${prox.map(filaM).join('')}</div>`:'')+
+    (ult.length?`<h2 class="h2 cond">Últimos resultados</h2><div class="card">${ult.map(filaM).join('')}</div>`:'')+
+    `<div class="pie">Vóley Playa Tesalia · ${EN_VIVO?'Resultados en tiempo real':'Los resultados se actualizan solos'}</div>`;
+}
+function vPartidos(){
+  const ps=T.partidos;if(!ps.length){$('app').innerHTML='<div class="vacio">El calendario aún no está listo.</div>';return;}
+  const dias=[...new Set(ps.map(p=>TC.diaKey(p.programado)))].sort();
+  if(!DIA||!dias.includes(DIA)){const hoy=TC.diaKey(new Date().toISOString());DIA=dias.includes(hoy)?hoy:dias[0];}
+  const lista=ps.filter(p=>TC.diaKey(p.programado)===DIA);let fase='';
+  $('app').innerHTML=`<div class="chips">${dias.map(d=>`<button class="chip ${d===DIA?'neon':''}" onclick="DIA='${d}';vPartidos()" style="text-transform:capitalize">${esc(TC.fDia(d+'T12:00:00-05:00'))}</button>`).join('')}</div>
+    <div class="card">${lista.map(p=>{const c=p.fase!==fase?`<div class="lbl" style="margin:${fase?'18px':'0'} 0 2px;color:var(--neon)">${esc(TC.FASES[p.fase])}</div>`:'';fase=p.fase;return c+filaM(p);}).join('')}</div><div class="pie"></div>`;
+}
+function tablaHTML(g){
+  const filas=TC.tabla(T.partidos,g,T.equipos),pasan=g==='TG'?4:3;
+  return `<table class="t"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PP</th><th>Sets</th><th>+/-</th></tr></thead><tbody>
+    ${filas.map(f=>`<tr class="${f.pos<=pasan?'pasa':''}"><td>${f.pos}</td><td>${esc(f.nombre)}${f.vivo?' <span style="color:#ff5c5c;font-size:10px">●</span>':''}</td><td>${f.pj}</td><td><b style="color:#fff">${f.pg}</b></td><td>${f.pp}</td><td>${f.sf}-${f.sc}</td><td>${f.pf-f.pc>0?'+':''}${f.pf-f.pc}</td></tr>`).join('')}
+    </tbody></table><div class="leyenda"><span><i></i>${g==='TG'?'Pasan a semifinales':'Pasan a la primera ronda'}</span><span>Desempate: ganados · sets · puntos</span></div>`;
+}
+function vGrupos(){
+  const ps=T.partidos;if(!ps.length){$('app').innerHTML='<div class="vacio">Los grupos se conocen después del sorteo.</div>';return;}
+  const grupos=[...new Set(ps.filter(p=>p.fase==='grupos').map(p=>p.grupo))].sort(),tg=ps.some(p=>p.grupo==='TG'&&(p.equipo_a||p.equipo_b));
+  if(GRUPO==='TG'&&!tg)GRUPO=grupos[0];
+  const ms=ps.filter(p=>p.grupo===GRUPO);
+  $('app').innerHTML=`<div class="chips">${grupos.map(g=>`<button class="chip ${g===GRUPO?'neon':''}" onclick="GRUPO='${g}';vGrupos()">Grupo ${g}</button>`).join('')}${tg?`<button class="chip ${GRUPO==='TG'?'neon':''}" onclick="GRUPO='TG';vGrupos()">⭐ Tabla general</button>`:''}</div>
+    <div class="card">${GRUPO==='TG'?'<div class="lbl" style="margin-bottom:6px">Los 6 ganadores de la primera ronda, todos contra todos</div>':''}${tablaHTML(GRUPO)}</div>
+    <h2 class="h2 cond">Partidos ${GRUPO==='TG'?'de la tabla general':'del grupo '+GRUPO}</h2><div class="card">${ms.map(filaM).join('')}</div><div class="pie"></div>`;
+}
+function caja(p,tit){
+  if(!p)return'';const g=TC.setsGanados(p.sets),fin=p.estado==='final',w=fin?(g[0]>g[1]?'a':'b'):'';
+  const ln=(l,i)=>`<div class="ln ${fin?(w===l?'w':'l'):''}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nomL(p,l)}</span><span>${p.estado==='programado'?'':g[i]}${p.estado==='en_vivo'?` <small style="color:var(--neon)">(${p.actual[i]})</small>`:''}</span></div>`;
+  return `<div class="bx ${p.estado==='en_vivo'?'vivo-b':''}">${ln('a',0)}${ln('b',1)}<div class="ft">${tit||esc(TC.nombreCodigo(p.codigo))} · ${p.estado==='en_vivo'?'<span style="color:#ff5c5c">EN VIVO</span>':esc(TC.fDiaCorto(p.programado)+' '+TC.fHora(p.programado))}</div></div>`;
+}
+function vLlaves(){
+  const ps=T.partidos,by=c=>ps.find(p=>p.codigo===c);
+  if(!ps.length){$('app').innerHTML='<div class="vacio">Las llaves se arman al terminar los grupos.</div>';return;}
+  const tg=TC.tabla(ps,'TG',T.equipos);
+  $('app').innerHTML=`<p class="muted" style="font-size:13px;margin:14px 0 4px">Desliza → para ver todas las fases.</p><div class="bracket">
+    <div class="col"><div class="lbl">Primera ronda</div>${['L1','L2','L3','L4','L5','L6'].map(c=>caja(by(c))).join('')}</div>
+    <div class="col"><div class="lbl">Tabla general</div><div class="bx">${tg.length?tg.map(f=>`<div class="ln ${f.pos<=4?'w':'l'}"><span>${f.pos}. ${esc(f.nombre)}</span><span>${f.pg}-${f.pp}</span></div>`).join(''):`<div class="ln"><span class="ph">Los 6 ganadores</span></div>`}<div class="ft">Todos contra todos · pasan 4</div></div>
+      <button class="btn btn-ghost btn-sm full" onclick="GRUPO='TG';VISTA='grupos';document.querySelector('#tabs [data-v=grupos]').click()">Ver tabla completa</button></div>
+    <div class="col"><div class="lbl">Semifinales</div>${caja(by('S1'),'1° vs 4°')}${caja(by('S2'),'2° vs 3°')}</div>
+    <div class="col"><div class="lbl">Final</div>${caja(by('F'),'🏆 Final')}<div class="lbl" style="margin-top:14px">3er puesto</div>${caja(by('T'),'🥉 3er puesto')}</div>
+  </div>${campeones()}<div class="pie"></div>`;
+}
+function vEquipos(){
+  $('app').innerHTML=`<div class="card" style="margin-top:14px">${T.equipos.map(e=>`<div class="m equipo" onclick="verEquipo('${e.id}')"><div class="h"><b style="color:var(--neon)">${e.grupo||'—'}</b><small>GRUPO</small></div>
+    <div class="tt"><div class="e" style="color:#fff;font-weight:800"><span>${esc(e.nombre)}</span><span style="color:var(--muted)">›</span></div><div class="det">${e.jugadores.map(esc).join(' · ')}</div></div></div>`).join('')||'<div class="vacio">Aún no hay equipos.</div>'}</div><div class="pie"></div>`;
+}
+function verEquipo(id){
+  const e=eq(id),ms=T.partidos.filter(p=>p.equipo_a===id||p.equipo_b===id);
+  $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)this.parentNode.innerHTML=''"><div class="modal">
+    <div class="lbl">${e.grupo?'Grupo '+e.grupo:''}</div><div class="cond" style="font-size:32px;color:#fff;line-height:1">${esc(e.nombre)}</div>
+    <p class="muted" style="margin:8px 0 0">${e.jugadores.map(esc).join(' · ')}</p>
+    <div class="card" style="margin-top:14px">${ms.map(filaM).join('')||'<div class="vacio">Sin partidos todavía.</div>'}</div>
+    <button class="btn btn-ghost full" onclick="$('modal').innerHTML=''">Cerrar</button></div></div>`;
+}
+function vInfo(){
+  const t=T.torneo,jor=(t.jornadas||[]).map(j=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span style="text-transform:capitalize">${esc(TC.fDia(j.fecha+'T12:00:00-05:00'))}</span><b style="color:#fff">${esc(hhmm(j.desde))}${j.hasta?' – '+esc(hhmm(j.hasta)):' hasta terminar'}</b></div>`).join('');
+  const fases=['grupos','llaves','general','semis','tercero','final'].map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${TC.FASES[k]}</span><span class="muted" style="text-align:right">${esc(TC.reglaTexto(t.reglas[k]))}</span></div>`).join('');
+  $('app').innerHTML=`<div class="card" style="margin-top:14px"><div class="lbl">Premios</div>${(t.premios||[]).map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span>${p.puesto===1?'🏆':p.puesto===2?'🥈':p.puesto===3?'🥉':'🏅'} ${p.puesto}° puesto${p.extra?`<br><small class="muted">+ ${esc(p.extra)}</small>`:''}</span><b class="cond" style="font-size:22px;color:${p.puesto===1?'var(--neon)':'#fff'}">${pesos(p.valor)}</b></div>`).join('')}
+      <p class="muted" style="font-size:13px;margin:10px 0 0">Inscripción: <b style="color:#fff">${pesos(t.inscripcion)}</b> por equipo · Cupos: ${t.cupos} equipos</p></div>
+    <div class="card"><div class="lbl">Horarios</div>${jor}</div>
+    <div class="card"><div class="lbl">Sets por fase</div>${fases}</div>
+    ${t.reglamento?`<div class="card"><div class="lbl" style="margin-bottom:8px">Reglamento</div><div class="regl">${esc(t.reglamento)}</div></div>`:''}
+    <a class="btn btn-ghost full" href="./" style="margin:4px 0 0">Reservar una cancha</a><div class="pie">Vóley Playa Tesalia</div>`;
+}
+function hhmm(s){if(!s)return'';const [h,m]=s.split(':').map(Number);return((h%12)||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' a. m.':' p. m.');}
+cargar();
+setInterval(()=>{if(T&&!document.hidden&&!EN_VIVO)return;if(T&&!document.hidden)cargar();},300000);
+</script>
+</body>
+</html>

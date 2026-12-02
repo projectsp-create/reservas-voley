@@ -20,57 +20,93 @@
 <meta name="robots" content="noindex">
 <style>
   body{min-height:100vh;min-height:100dvh}
-  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
   .top{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .top .wrap{display:flex;align-items:center;gap:10px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
-  .top h1{flex:1;min-width:0;font-size:20px;font-weight:800;font-style:italic;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .top h1 small{display:block;font-family:'Inter',sans-serif;font-style:normal;text-transform:none;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0}
-  .pill{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+  .top h1{flex:1;min-width:0;font-size:20px;font-weight:800;font-style:italic;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+  .top h1 small{display:block;font-family:'Inter',sans-serif;font-style:normal;text-transform:none;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+  body.juego-on .top{display:none}
+  .pill{border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
   .lbl{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-  .vs{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;color:#fff;line-height:1.05;text-transform:uppercase}
-  .fila{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
-  .fila:first-child{border-top:0}
-  .fila .h{flex:0 0 58px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;color:var(--neon);line-height:1}
-  .fila .h small{display:block;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);font-weight:600}
+  .vs{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;color:#fff;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+  .seg{display:flex;gap:4px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;padding:9px 6px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--card-3);color:#fff}
+  .seg button b{color:var(--neon);margin-left:4px}
+  /* Inicio */
+  .home{display:grid;gap:14px;padding:14px 0 30px}
+  @media(min-width:900px){.home{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.home .izq{position:sticky;top:78px}}
+  .ahora{border-color:rgba(198,244,50,.45);background:radial-gradient(120% 80% at 100% 0,rgba(198,244,50,.1),transparent 60%),var(--card)}
+  .ahora.vivo{border-color:rgba(255,92,92,.55);background:radial-gradient(120% 80% at 100% 0,rgba(255,92,92,.12),transparent 60%),var(--card)}
+  .ahora .eqs{display:grid;gap:4px;margin:12px 0 4px}
+  .ahora .vsx{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px}
+  .ahora .meta-p{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tag{font-size:11px;font-weight:700;border:1px solid var(--line-2);border-radius:999px;padding:4px 9px;color:var(--muted)}
+  .lista{padding:4px 16px}
+  .dia{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--neon);padding:14px 0 4px}
+  .fila{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+  .dia+.fila{border-top:0}
+  .fila .h{flex:0 0 60px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;color:#fff;line-height:1;white-space:nowrap}
+  .fila .h i{font-style:normal;font-family:Inter,sans-serif;font-size:10px;color:var(--muted);margin-left:2px}
+  .fila .h small{display:block;font-family:'Inter',sans-serif;font-size:10px;color:var(--muted);font-weight:700;margin-top:3px}
   .fila .t{flex:1;min-width:0;font-size:14px;color:#fff;font-weight:600}
   .fila .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fila .r{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;color:#fff}
-  .jug{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg-2);border:1.5px solid var(--line-2);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;min-height:50px}
-  .jug.on{border-color:var(--neon);background:rgba(198,244,50,.08)}
-  .jug .ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line-2);flex:none;display:grid;place-items:center;font-size:14px;color:var(--neon-ink)}
+  .fila .t .f{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+  .fila .r{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:#fff;flex:none}
+  .vacio{color:var(--muted);text-align:center;padding:22px 8px;font-size:14px}
+  /* Previa */
+  .previa{padding:14px 0 120px}
+  .previa .cab{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .previa-grid{display:grid;gap:14px}
+  @media(min-width:800px){.previa-grid{grid-template-columns:1fr 1fr}}
+  .jug{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg-2);border:1.5px solid var(--line-2);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;min-height:52px}
+  .jug.on{border-color:var(--neon);background:rgba(198,244,50,.08);color:#fff}
+  .jug .ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--line-2);flex:none;display:grid;place-items:center;font-size:14px;color:var(--neon-ink);font-weight:800}
   .jug.on .ck{background:var(--neon);border-color:var(--neon)}
-  .jug .m{margin-left:auto;font-size:12px;color:#ff8fc7;font-weight:700}
+  .jug .m{margin-left:auto;font-size:11px;color:#ff8fc7;font-weight:800;border:1px solid rgba(255,143,199,.4);border-radius:999px;padding:2px 8px}
   .opc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .opc button{border:1.5px solid var(--line-2);background:transparent;color:var(--ink);border-radius:12px;padding:14px 8px;font-weight:700;font-size:14px;cursor:pointer;min-height:52px}
+  .opc button{border:1.5px solid var(--line-2);background:transparent;color:var(--ink);border-radius:12px;padding:12px 8px;font-weight:700;font-size:14px;cursor:pointer;min-height:50px;overflow-wrap:anywhere}
   .opc button.on{background:var(--neon);color:var(--neon-ink);border-color:var(--neon)}
-  /* Marcador */
-  .juego{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
-  .info{display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px;gap:8px}
-  .sets{display:flex;gap:6px;flex-wrap:wrap}
-  .sets span{font-size:12px;font-weight:700;border:1px solid var(--line-2);border-radius:999px;padding:3px 9px;color:var(--muted)}
-  .tablero{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:340px}
-  .lado{position:relative;border-radius:22px;border:2px solid var(--line-2);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s}
-  .lado:active{transform:scale(.98)}
-  .lado.a{border-color:rgba(198,244,50,.55)}.lado.b{border-color:rgba(255,107,61,.55)}
-  .lado .nom{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;text-transform:uppercase;color:#fff;text-align:center;line-height:1.05;min-height:42px;display:flex;align-items:center}
-  .lado .pts{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:min(30vw,150px);line-height:.9;font-variant-numeric:tabular-nums;margin:8px 0}
+  .barra{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(14,17,22,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .barra .wrap{display:flex;gap:10px;align-items:center;padding:0}
+  .barra .txt{flex:1;min-width:0;font-size:12px;color:var(--muted)}
+  .barra .btn{min-height:52px;font-size:16px;padding:0 22px}
+  /* Marcador a pantalla completa */
+  .juego{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));max-width:1400px;margin:0 auto}
+  .jtop{display:flex;align-items:center;gap:8px;min-width:0}
+  .jtop .mid{flex:1;min-width:0;text-align:center}
+  .jtop .mid .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sets{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .sets span{font-size:12px;font-weight:700;border:1px solid var(--line-2);border-radius:999px;padding:2px 9px;color:var(--ink)}
+  .tablero{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+  .lado{position:relative;border-radius:22px;border:2px solid var(--line-2);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s;min-height:0;overflow:hidden}
+  .lado:active{transform:scale(.985)}
+  .lado.a{border-color:rgba(198,244,50,.6);background:linear-gradient(180deg,rgba(198,244,50,.08),transparent 55%),var(--card)}
+  .lado.b{border-color:rgba(255,107,61,.6);background:linear-gradient(180deg,rgba(255,107,61,.08),transparent 55%),var(--card)}
+  .lado .nom{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(18px,3.2vw,34px);text-transform:uppercase;color:#fff;text-align:center;line-height:1.05;overflow-wrap:anywhere}
+  .lado .pts{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(84px,min(36vw,42vh),300px);line-height:.85;font-variant-numeric:tabular-nums;margin:2vh 0 1vh}
   .lado.a .pts{color:var(--neon)}.lado.b .pts{color:var(--hot)}
-  .lado .sg{font-size:12px;color:var(--muted);font-weight:700}
-  .lado .saq{position:absolute;top:10px;right:10px;font-size:22px}
-  .lado .mas{font-size:12px;color:var(--muted);margin-top:4px}
-  .lado.off{opacity:.45;pointer-events:none}
-  .acciones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
-  .acciones button{border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 6px;font-size:13px;font-weight:700;cursor:pointer;min-height:48px}
-  .aviso{margin:10px 0 0;padding:14px;border-radius:16px;background:rgba(198,244,50,.1);border:1.5px solid var(--neon);text-align:center}
-  .aviso b{font-family:'Barlow Condensed',sans-serif;font-size:24px;color:#fff;text-transform:uppercase}
-  .lado-cambio{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--hot);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;padding:16px 26px;border-radius:18px;z-index:50;box-shadow:var(--shadow);text-transform:uppercase;pointer-events:none;animation:pop 2.4s forwards}
+  .lado .sg{font-size:13px;color:var(--muted);font-weight:700}
+  .lado .saq{position:absolute;top:10px;right:12px;font-size:clamp(20px,3vw,30px)}
+  .lado .mas{font-size:12px;color:var(--muted);margin-top:6px}
+  .lado.off{opacity:.35;pointer-events:none}
+  .aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,440px);padding:18px;border-radius:20px;background:rgba(14,17,22,.97);border:2px solid var(--neon);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:5}
+  .aviso b{font-family:'Barlow Condensed',sans-serif;font-size:28px;color:#fff;text-transform:uppercase;line-height:1.05;display:block}
+  .acciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .acciones button{border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .acciones button span{font-size:18px}
+  .pie-j{font-size:11px;color:var(--muted);text-align:center}
+  @media(orientation:landscape) and (max-height:500px){.lado .mas,.pie-j{display:none}.acciones button{min-height:44px;flex-direction:row;gap:6px}}
+  .lado-cambio{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--hot);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;padding:18px 28px;border-radius:18px;z-index:50;box-shadow:var(--shadow);text-transform:uppercase;pointer-events:none;animation:pop 2.6s forwards;text-align:center}
   @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}10%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
-  .sync{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .sync{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
   .sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
   .sync.env i{background:var(--warn)}.sync.err i{background:var(--bad)}
-  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--card-3);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;z-index:60;max-width:90vw;text-align:center;border:1px solid var(--line-2)}
+  .fin-c{max-width:520px;margin:30px auto;text-align:center;border-color:var(--neon)}
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--card-3);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;z-index:60;max-width:90vw;text-align:center;border:1px solid var(--line-2);pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.toast.err{border-color:var(--bad)}
+  body.juego-on .toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
   .hidden{display:none!important}
 </style>
 </head>
@@ -102,7 +138,8 @@ const partido=id=>P.partidos.find(p=>p.id===id);
 /* ---------- Acceso ---------- */
 function vLogin(msg){
   VISTA='login';$('btnSalir').classList.add('hidden');$('sync').classList.add('hidden');
-  $('app').innerHTML=`<div class="card" style="margin-top:28px;text-align:center">
+  document.body.classList.remove('juego-on');
+  $('app').innerHTML=`<div class="card" style="max-width:440px;margin:40px auto;text-align:center">
     <div style="font-size:44px">🧑‍⚖️</div><h2 style="margin:6px 0">App de árbitros</h2>
     <p class="muted" style="margin-top:0">${esc(msg||'Entra con la cuenta de Google que registró el administrador.')}</p>
     <button class="btn btn-primary full" onclick="google()">Entrar con Google</button></div>`;}
@@ -122,88 +159,100 @@ async function cargar(silencio){
   vInicio();
 }
 
-/* ---------- Inicio: partidos de mi cancha ---------- */
+/* ---------- Inicio: partido actual + lista ---------- */
+let LISTA='prox';
+function horaHTML(iso){const h=TC.horaCorta(iso);return `${esc(h.h)}<i>${h.ap}</i>`;}
 function vInicio(){
-  VISTA='inicio';ACT=null;soltarPantalla();
-  if(!P.torneo){$('app').innerHTML='<div class="card"><p class="muted center" style="margin:0">No hay campeonato activo.</p></div>';return;}
+  VISTA='inicio';ACT=null;soltarPantalla();document.body.classList.remove('juego-on');
+  if(!P.torneo){$('app').innerHTML='<div class="home"><div class="card vacio">No hay campeonato activo.</div></div>';return;}
   const ps=P.partidos.filter(p=>!FILTRO||p.cancha===FILTRO);
-  const vivo=ps.find(p=>p.estado==='en_vivo');
-  const sig=ps.find(p=>p.estado==='programado'&&p.equipo_a&&p.equipo_b);
-  const prox=ps.filter(p=>p.estado==='programado').slice(0,12),hechos=ps.filter(p=>p.estado==='final').slice(-8).reverse();
-  const canchas=Array.from({length:P.canchas||2},(_,i)=>i+1);
-  const tarjeta=(p,tit,boton,accion)=>`<div class="card" style="border-color:${p.estado==='en_vivo'?'var(--bad)':'rgba(198,244,50,.45)'}">
-    <div class="lbl">${tit} · Cancha ${p.cancha} · ${esc(TC.fHora(p.programado))}</div>
-    <div class="muted" style="font-size:12px;margin:4px 0 8px">${esc(TC.nombreCodigo(p.codigo))} · ${esc(TC.reglaTexto(P.torneo.reglas[p.fase]))}</div>
-    <div class="vs">${esc(nom(p,'a'))}</div><div class="muted" style="font-weight:700;margin:2px 0">vs</div><div class="vs">${esc(nom(p,'b'))}</div>
-    <button class="btn btn-primary full" style="margin-top:14px;min-height:54px;font-size:17px" onclick="${accion}('${p.id}')">${boton}</button></div>`;
-  $('app').innerHTML=`<div style="display:flex;gap:6px;overflow-x:auto;margin-top:14px">${[0,...canchas].map(c=>`<button class="chip ${FILTRO===c?'neon':''}" style="flex:none;cursor:pointer" onclick="FILTRO=${c};vInicio()">${c?'Cancha '+c:'Todas'}</button>`).join('')}</div>
-    ${vivo?tarjeta(vivo,'🔴 En juego','Seguir marcando','abrirJuego'):''}
-    ${!vivo&&sig?tarjeta(sig,'Siguiente partido','Preparar partido','previa'):''}
-    ${!vivo&&!sig?`<div class="card"><p class="muted center" style="margin:0">${prox.length?'Los próximos partidos de esta cancha esperan resultados anteriores.':'No hay partidos pendientes en esta cancha. ✓'}</p></div>`:''}
-    <div class="card"><div class="lbl" style="margin-bottom:6px">Próximos</div>${prox.map(fila).join('')||'<p class="muted" style="margin:0">—</p>'}</div>
-    ${hechos.length?`<div class="card"><div class="lbl" style="margin-bottom:6px">Terminados</div>${hechos.map(fila).join('')}</div>`:''}
-    <button class="btn btn-ghost full" onclick="cargar()">↻ Actualizar</button><div style="height:30px"></div>`;
+  const vivo=ps.find(p=>p.estado==='en_vivo'),sig=ps.find(p=>p.estado==='programado'&&p.equipo_a&&p.equipo_b);
+  const prox=ps.filter(p=>p.estado!=='final'),hechos=ps.filter(p=>p.estado==='final').reverse();
+  const canchas=Array.from({length:P.canchas||2},(_,i)=>i+1),act=vivo||sig;
+  const ahora=act?`<div class="card ahora ${vivo?'vivo':''}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="lbl" style="color:${vivo?'#ff7d7d':'var(--neon)'}">${vivo?'● En juego':'Siguiente partido'}</span><span class="lbl">Cancha ${act.cancha}</span></div>
+      <div class="eqs"><div class="vs">${esc(nom(act,'a'))}</div><div class="vsx">VS</div><div class="vs">${esc(nom(act,'b'))}</div></div>
+      <div class="meta-p"><span class="tag">${esc(TC.nombreCodigo(act.codigo))}</span><span class="tag">${esc(TC.diaSem(act.programado))} ${esc(TC.fHora(act.programado))}</span><span class="tag">${esc(TC.reglaTexto(P.torneo.reglas[act.fase]))}</span></div>
+      <button class="btn btn-primary full" style="margin-top:16px;min-height:56px;font-size:18px" onclick="${vivo?'abrirJuego':'previa'}('${act.id}')">${vivo?'▶ Seguir marcando':'Preparar partido'}</button></div>`
+    :`<div class="card vacio">${prox.length?'Los próximos partidos de esta cancha esperan resultados anteriores.':'No hay partidos pendientes aquí. ✓'}</div>`;
+  const lista=LISTA==='prox'?prox:hechos;let dia='';
+  $('app').innerHTML=`<div class="home">
+    <div class="izq"><div class="seg" style="margin-bottom:14px">${[0,...canchas].map(c=>`<button class="${FILTRO===c?'on':''}" onclick="FILTRO=${c};vInicio()">${c?'Cancha '+c:'Todas'}</button>`).join('')}</div>${ahora}
+      <button class="btn btn-ghost full" onclick="cargar()">↻ Actualizar</button></div>
+    <div><div class="seg" style="margin-bottom:10px"><button class="${LISTA==='prox'?'on':''}" onclick="LISTA='prox';vInicio()">Por jugar<b>${prox.length}</b></button><button class="${LISTA==='fin'?'on':''}" onclick="LISTA='fin';vInicio()">Terminados<b>${hechos.length}</b></button></div>
+      <div class="card lista">${lista.map(p=>{const d=TC.diaKey(p.programado),c=d!==dia?`<div class="dia">${esc(TC.fDia(p.programado))}</div>`:'';dia=d;return c+fila(p);}).join('')||'<div class="vacio">Nada por aquí.</div>'}</div></div>
+  </div>`;
 }
 function fila(p){const g=TC.setsGanados(p.sets);
-  return `<div class="fila" onclick="${p.estado==='en_vivo'?'abrirJuego':p.estado==='final'?'verFinal':'previa'}('${p.id}')"><div class="h">${esc(TC.horaCorta(p.programado).h)}<span style="font-size:11px;font-family:Inter,sans-serif;color:var(--muted)">${TC.horaCorta(p.programado).ap}</span><small>${esc(TC.diaSem(p.programado))} · C${p.cancha}</small></div>
-    <div class="t"><div style="font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase">${esc(TC.nombreCodigo(p.codigo))}</div><div>${esc(nom(p,'a'))}</div><div>${esc(nom(p,'b'))}</div></div><div class="r">${p.estado==='programado'?'›':p.estado==='en_vivo'?'<span style="color:var(--bad);font-size:14px">● vivo</span>':g[0]+'-'+g[1]}</div></div>`;}
+  return `<div class="fila" onclick="${p.estado==='en_vivo'?'abrirJuego':p.estado==='final'?'verFinal':'previa'}('${p.id}')"><div class="h">${horaHTML(p.programado)}<small>Cancha ${p.cancha}</small></div>
+    <div class="t"><div class="f">${esc(TC.nombreCodigo(p.codigo))}</div><div>${esc(nom(p,'a'))}</div><div>${esc(nom(p,'b'))}</div></div>
+    <div class="r">${p.estado==='programado'?'<span style="color:var(--muted)">›</span>':p.estado==='en_vivo'?'<span style="color:#ff5c5c;font-size:13px;font-family:Inter">● vivo</span>':g[0]+'-'+g[1]}</div></div>`;}
 
 /* ---------- Previa: 4 en cancha (con al menos una mujer) y saque ---------- */
+let MODO_PREVIA='empezar';
 function previa(id){
   const p=partido(id);if(!p)return;
   if(!p.equipo_a||!p.equipo_b){toast('Todavía no se sabe quiénes juegan.',true);return;}
-  ACT=id;VISTA='previa';SAQ=-1;
+  ACT=id;VISTA='previa';SAQ=-1;MODO_PREVIA='empezar';document.body.classList.remove('juego-on');
   SEL={a:eq(p.equipo_a).jugadores.slice(0,4).map(j=>j.id),b:eq(p.equipo_b).jugadores.slice(0,4).map(j=>j.id)};
-  pintarPrevia();}
+  pintarPrevia();window.scrollTo(0,0);}
+function okLado(p,l){const e=eq(l==='a'?p.equipo_a:p.equipo_b),s=SEL[l];return s.length===4&&e.jugadores.some(j=>s.includes(j.id)&&j.sexo==='M');}
 function pintarPrevia(){
-  const p=partido(ACT),ok=l=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b),s=SEL[l];return s.length===4&&e.jugadores.some(j=>s.includes(j.id)&&j.sexo==='M');};
+  const p=partido(ACT),cambio=MODO_PREVIA==='cambios';
   const bloque=l=>{const e=eq(l==='a'?p.equipo_a:p.equipo_b),s=SEL[l],m=e.jugadores.some(j=>s.includes(j.id)&&j.sexo==='M');
-    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="vs" style="font-size:22px">${esc(e.nombre)}</div><span class="muted" style="font-size:12px;font-weight:700">${s.length}/4</span></div>
-      <p class="muted" style="font-size:12px;margin:4px 0 10px">Toca para elegir los 4 que arrancan.${s.length===4&&!m?' <b style="color:var(--bad)">Falta una mujer en cancha.</b>':''}</p>
+    return `<div class="card" style="border-color:${l==='a'?'rgba(198,244,50,.4)':'rgba(255,107,61,.4)'}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="vs" style="font-size:24px">${esc(e.nombre)}</div><span class="tag" style="${s.length===4&&m?'color:var(--neon);border-color:var(--neon)':''}">${s.length}/4</span></div>
+      <p class="muted" style="font-size:12px;margin:4px 0 10px">${s.length<4?'Elige los 4 que juegan.':!m?'<b style="color:var(--bad)">Falta una mujer en cancha.</b>':'Listo ✓'}</p>
       ${e.jugadores.map(j=>`<button class="jug ${s.includes(j.id)?'on':''}" onclick="togJ('${l}','${j.id}')"><span class="ck">${s.includes(j.id)?'✓':''}</span>${esc(j.nombre)}${j.sexo==='M'?'<span class="m">♀ Mujer</span>':''}</button>`).join('')}</div>`;};
-  const listo=ok('a')&&ok('b')&&SAQ>=0;
-  $('app').innerHTML=`<button class="pill" style="margin-top:14px" onclick="vInicio()">← Volver</button>
-    <div class="lbl" style="margin-top:12px">${esc(TC.nombreCodigo(p.codigo))} · Cancha ${p.cancha} · ${esc(TC.fHora(p.programado))}</div>
-    <p class="muted" style="font-size:13px;margin:4px 0 0">${esc(TC.reglaTexto(P.torneo.reglas[p.fase]))}</p>
-    ${bloque('a')}${bloque('b')}
-    <div class="card"><div class="lbl" style="margin-bottom:8px">¿Quién saca primero?</div>
-      <div class="opc"><button class="${SAQ===0?'on':''}" onclick="SAQ=0;pintarPrevia()">${esc(nom(p,'a'))}</button><button class="${SAQ===1?'on':''}" onclick="SAQ=1;pintarPrevia()">${esc(nom(p,'b'))}</button></div></div>
-    <button class="btn btn-primary full" style="min-height:56px;font-size:18px" ${listo?'':'disabled'} onclick="empezar(this)">▶ Empezar partido</button>
-    <p class="muted center" style="font-size:12px">${listo?'Al empezar, el público lo ve EN VIVO.':'Elige 4 por equipo (con al menos una mujer) y quién saca.'}</p><div style="height:30px"></div>`;}
+  const listo=okLado(p,'a')&&okLado(p,'b')&&(cambio||SAQ>=0);
+  $('app').innerHTML=`<div class="previa"><div class="cab"><button class="pill" onclick="${cambio?`abrirJuego('${ACT}')`:'vInicio()'}">← Volver</button>
+      <div style="min-width:0"><div class="lbl">${cambio?'Cambios de jugadores':esc(TC.nombreCodigo(p.codigo))+' · Cancha '+p.cancha+' · '+esc(TC.fHora(p.programado))}</div>
+      <div class="muted" style="font-size:12px">${esc(TC.reglaTexto(P.torneo.reglas[p.fase]))}</div></div></div>
+    <div class="previa-grid">${bloque('a')}${bloque('b')}</div>
+    ${cambio?'':`<div class="card"><div class="lbl" style="margin-bottom:10px">¿Quién saca primero?</div>
+      <div class="opc"><button class="${SAQ===0?'on':''}" onclick="SAQ=0;pintarPrevia()">🏐 ${esc(nom(p,'a'))}</button><button class="${SAQ===1?'on':''}" onclick="SAQ=1;pintarPrevia()">🏐 ${esc(nom(p,'b'))}</button></div></div>`}</div>
+    <div class="barra"><div class="wrap"><div class="txt">${listo?(cambio?'Guarda los cambios y vuelve al marcador.':'Al empezar, el público lo ve EN VIVO.'):'4 por equipo, con al menos una mujer'+(cambio?'.':', y quién saca.')}</div>
+      <button class="btn btn-primary" ${listo?'':'disabled'} onclick="${cambio?'guardarCambios(this)':'empezar(this)'}">${cambio?'Guardar cambios':'▶ Empezar'}</button></div></div>`;}
 function togJ(l,id){const s=SEL[l];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=4){toast('Ya hay 4 en cancha. Quita uno primero.');return;}s.push(id);}pintarPrevia();}
 async function empezar(b){b.disabled=true;
   try{await rpc('arbitro_empezar',{p_id:ACT,p_a:SEL.a,p_b:SEL.b,p_saque:SAQ});await cargar(true);abrirJuego(ACT);toast('¡A jugar! 🏐');}
   catch(e){toast(e.message,true);b.disabled=false;}}
 
-/* ---------- Marcador ---------- */
+/* ---------- Marcador a pantalla completa ---------- */
 function abrirJuego(id){ACT=id;VISTA='juego';pedirPantalla();vJuego();}
+// Al terminar cada set los equipos cambian de lado y la pantalla también.
+// Solo cambia DÓNDE se dibuja cada equipo; los puntos siempre van al equipo correcto (tablas y clasificación intactas).
+function invertido(p){let m=false;try{m=localStorage.getItem('arb_inv_'+p.id)==='1';}catch(e){}return ((p.sets||[]).length%2===1)!==m;}
+function invertirLados(){const p=partido(ACT);if(!p)return;try{const k='arb_inv_'+p.id;localStorage.setItem(k,localStorage.getItem(k)==='1'?'0':'1');}catch(e){}vJuego();}
 function vJuego(){
   const p=partido(ACT);if(!p)return vInicio();
   if(p.estado==='final')return vFin();
+  document.body.classList.add('juego-on');
   const r=P.torneo.reglas[p.fase],meta=TC.metaSet(p,P.torneo.reglas),a=p.actual[0],b=p.actual[1],listo=TC.setListo(a,b,meta,r.alargue),g=TC.setsGanados(p.sets);
   const ga=a>b?'a':'b',fs=g.slice();if(listo){ga==='a'?fs[0]++:fs[1]++;}
   const necesita=r.sets===1?1:2,finP=listo&&Math.max(fs[0],fs[1])>=necesita;
-  const lado=l=>{const i=l==='a'?0:1,pts=p.actual[i];return `<div class="lado ${l} ${listo?'off':''}" role="button" aria-label="Punto para ${esc(nom(p,l))}" onclick="punto(${i})">
-    ${p.saque===i?'<span class="saq" title="Saca">🏐</span>':''}<div class="nom">${esc(nom(p,l))}</div><div class="pts">${pts}</div><div class="sg">Sets: ${g[i]}</div><div class="mas">Toca para sumar</div></div>`;};
-  $('app').innerHTML=`<div class="juego"><div class="info">
-      <button class="pill" onclick="vInicio()">← Partidos</button>
-      <div style="text-align:right"><div class="lbl">Set ${p.sets.length+1} · a ${meta}${r.alargue?' (por 2)':''}</div><div class="sets">${p.sets.map((s,i)=>`<span>S${i+1} ${s[0]}-${s[1]}</span>`).join('')}</div></div></div>
-    <div class="tablero">${lado('a')}${lado('b')}</div>
-    ${listo?`<div class="aviso"><b>${finP?'¡Partido para '+esc(nom(p,ga))+'!':'Set para '+esc(nom(p,ga))}</b><div class="muted" style="margin:4px 0 10px">${a}-${b}${finP?' · Se publica el resultado final':' · Revisa y confirma'}</div>
-      <button class="btn btn-primary full" style="min-height:54px;font-size:17px" onclick="cerrarSet(this)">${finP?'✓ Terminar partido':'✓ Confirmar set'}</button></div>`:''}
-    <div class="acciones"><button onclick="deshacer()">↶ Deshacer</button><button onclick="cambiarSaque()">🏐 Cambiar saque</button><button onclick="cambios()">🔁 Cambios</button></div>
-    <p class="muted center" style="font-size:12px;margin:0 0 20px">Cambio de lado cada ${meta>=21?7:5} puntos · Árbitro: ${esc(p.arbitro||P.yo.nombre)}</p></div>`;
+  const lado=l=>{const i=l==='a'?0:1;return `<div class="lado ${l} ${listo?'off':''}" role="button" aria-label="Punto para ${esc(nom(p,l))}" onclick="punto(${i})">
+    ${p.saque===i?'<span class="saq" title="Saca">🏐</span>':''}<div class="nom">${esc(nom(p,l))}</div><div class="pts">${p.actual[i]}</div><div class="sg">Sets ganados: ${g[i]}</div><div class="mas">Toca para sumar</div></div>`;};
+  $('app').innerHTML=`<div class="juego">
+    <div class="jtop"><button class="pill" onclick="vInicio()">←</button>
+      <div class="mid"><div class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Cancha ${p.cancha} · Set ${p.sets.length+1} a ${meta}</div>
+        <div class="sets">${p.sets.length?p.sets.map((x,i)=>`<span>S${i+1}: ${x[0]}-${x[1]}</span>`).join(''):'<span>Primer set</span>'}</div></div>
+      <span class="sync" id="sync2"><i></i><span>${PEND?'Enviando…':'En vivo'}</span></span></div>
+    <div class="tablero">${invertido(p)?lado('b')+lado('a'):lado('a')+lado('b')}
+      ${listo?`<div class="aviso"><span class="lbl" style="color:var(--neon)">${finP?'Fin del partido':'Fin del set '+(p.sets.length+1)}</span><b style="margin:6px 0">${esc(nom(p,ga))}</b>
+        <div class="muted" style="margin-bottom:14px">${finP?'gana el partido':'gana el set'} ${Math.max(a,b)}-${Math.min(a,b)}</div>
+        <button class="btn btn-primary full" style="min-height:56px;font-size:18px" onclick="cerrarSet(this)">${finP?'✓ Terminar partido':'✓ Confirmar set'}</button>
+        <button class="btn btn-ghost full" style="margin-top:8px" onclick="deshacer()">↶ Fue un error, deshacer el último punto</button></div>`:''}</div>
+    <div class="acciones"><button onclick="deshacer()"><span>↶</span>Deshacer</button><button onclick="cambiarSaque()"><span>🏐</span>Saque</button><button onclick="invertirLados()"><span>⇄</span>Lados</button><button onclick="cambios()"><span>🔁</span>Cambios</button></div>
+    <div class="pie-j">Al terminar cada set cambian de lado y la pantalla también · Árbitro: ${esc(p.arbitro||P.yo.nombre)}</div></div>`;
 }
 function encolar(fn){PEND++;estadoSync();COLA=COLA.then(fn).catch(async e=>{toast(e.message,true);await cargar(true);}).finally(()=>{PEND--;estadoSync();});return COLA;}
-function estadoSync(err){const s=$('sync');s.className='sync'+(err?' err':PEND?' env':'');$('syncT').textContent=err?'Sin conexión':PEND?'Enviando…':'En vivo';}
+function estadoSync(err){const c='sync'+(err?' err':PEND?' env':''),t=err?'Sin conexión':PEND?'Enviando…':'En vivo';const s=$('sync');s.className=c;$('syncT').textContent=t;const s2=$('sync2');if(s2){s2.className=c;s2.lastElementChild.textContent=t;}}
 function punto(i){
   const p=partido(ACT);if(!p||p.estado!=='en_vivo')return;
   const r=P.torneo.reglas[p.fase],meta=TC.metaSet(p,P.torneo.reglas);
   if(TC.setListo(p.actual[0],p.actual[1],meta,r.alargue))return;
   p.hist=(p.hist||[]).concat([[i,p.saque]]);p.actual=p.actual.slice();p.actual[i]++;p.saque=i;   // se ve al instante; la base confirma
   if(navigator.vibrate)navigator.vibrate(25);
-  const tot=p.actual[0]+p.actual[1],cada=meta>=21?7:5;
-  if(tot%cada===0&&!TC.setListo(p.actual[0],p.actual[1],meta,r.alargue))avisoLado();
   vJuego();
   encolar(async()=>{const x=await rpc('arbitro_punto',{p_id:ACT,p_lado:i});const q=partido(ACT);if(q&&x&&x.actual&&PEND<=1){q.actual=x.actual;}});
 }
@@ -214,23 +263,20 @@ function deshacer(){
   encolar(()=>rpc('arbitro_deshacer',{p_id:ACT}));}
 function cambiarSaque(){const p=partido(ACT);if(!p)return;p.saque=p.saque===0?1:0;vJuego();encolar(()=>rpc('arbitro_saque',{p_id:ACT,p_lado:p.saque}));}
 async function cerrarSet(b){b.disabled=true;await COLA;
-  try{const r=await rpc('arbitro_cerrar_set',{p_id:ACT});await cargar(true);if(r.final){vFin();}else{toast('Set confirmado ✓');vJuego();}}
+  try{const r=await rpc('arbitro_cerrar_set',{p_id:ACT});await cargar(true);if(r.final){vFin();}else{toast('Set confirmado ✓');vJuego();avisoLado();}}
   catch(e){toast(e.message,true);b.disabled=false;await cargar(true);}}
 function cambios(){
-  const p=partido(ACT);if(!p)return;VISTA='previa';
-  SEL={a:(p.en_cancha.a||[]).slice(),b:(p.en_cancha.b||[]).slice()};SAQ=p.saque;
-  pintarPrevia();
-  const b=document.querySelector('#app .btn-primary');b.textContent='Guardar cambios';b.onclick=async()=>{b.disabled=true;
-    try{await rpc('arbitro_alineacion',{p_id:ACT,p_a:SEL.a,p_b:SEL.b});await cargar(true);abrirJuego(ACT);toast('Cambios guardados ✓');}catch(e){toast(e.message,true);b.disabled=false;}};
-  document.querySelector('#app .pill').onclick=()=>abrirJuego(ACT);
-  document.querySelectorAll('#app .card')[2].classList.add('hidden');}
+  const p=partido(ACT);if(!p)return;VISTA='previa';MODO_PREVIA='cambios';document.body.classList.remove('juego-on');
+  SEL={a:(p.en_cancha.a||[]).slice(),b:(p.en_cancha.b||[]).slice()};pintarPrevia();window.scrollTo(0,0);}
+async function guardarCambios(b){b.disabled=true;
+  try{await rpc('arbitro_alineacion',{p_id:ACT,p_a:SEL.a,p_b:SEL.b});await cargar(true);abrirJuego(ACT);toast('Cambios guardados ✓');}catch(e){toast(e.message,true);b.disabled=false;}}
 function vFin(){
-  soltarPantalla();const p=partido(ACT);VISTA='fin';const g=TC.setsGanados(p.sets),w=g[0]>g[1]?'a':'b';
-  $('app').innerHTML=`<div class="card" style="margin-top:20px;text-align:center;border-color:var(--neon)"><div style="font-size:44px">🏆</div>
-    <div class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Terminado</div><div class="vs" style="margin:8px 0">${esc(nom(p,w))}</div>
-    <div style="font-size:16px">gana <b>${Math.max(...g)}-${Math.min(...g)}</b></div><div class="muted" style="margin-top:4px">${p.sets.map(s=>s[0]+'-'+s[1]).join(' · ')}</div>
+  soltarPantalla();document.body.classList.remove('juego-on');const p=partido(ACT);VISTA='fin';const g=TC.setsGanados(p.sets),w=g[0]>g[1]?'a':'b';
+  $('app').innerHTML=`<div class="card fin-c"><div style="font-size:48px">🏆</div>
+    <div class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Terminado</div><div class="vs" style="margin:8px 0;font-size:34px;color:var(--neon)">${esc(nom(p,w))}</div>
+    <div style="font-size:16px">gana <b>${Math.max(...g)}-${Math.min(...g)}</b> a ${esc(nom(p,w==='a'?'b':'a'))}</div><div class="sets" style="margin:10px 0">${p.sets.map((s,i)=>`<span>S${i+1}: ${s[0]}-${s[1]}</span>`).join('')}</div>
     <p class="muted" style="font-size:13px">El resultado ya está publicado y las tablas se actualizaron.</p>
-    <button class="btn btn-primary full" style="min-height:54px" onclick="vInicio()">Siguiente partido →</button></div>`;}
+    <button class="btn btn-primary full" style="min-height:56px" onclick="vInicio()">Siguiente partido →</button></div>`;}
 function verFinal(id){ACT=id;vFin();}
 
 /* Pantalla encendida mientras se marca */

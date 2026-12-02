@@ -102,6 +102,53 @@
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
   .modal{background:var(--card);border:1px solid var(--line-2);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow:auto}
   @media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:22px}}
+
+  /* Cuadro de llaves */
+  .bk-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px 10px;scrollbar-width:thin}
+  .bk{position:relative}
+  .bk-svg{position:absolute;inset:0;pointer-events:none}
+  .bk-svg path{fill:none;stroke:#3A4250;stroke-width:2}
+  .bk-svg path.on{stroke:var(--neon);stroke-width:2.5;filter:drop-shadow(0 0 4px rgba(198,244,50,.55))}
+  .bk-tit{position:absolute;top:0;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--neon)}
+  .bk-bx{position:absolute;width:176px;height:70px;padding:0;text-align:left;background:var(--card);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column}
+  .bk-bx.vivo{border-color:rgba(255,92,92,.7);box-shadow:0 0 0 3px rgba(255,92,92,.15)}
+  .bk-bx.fin{border-color:#3A4250}
+  .bk-ln{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 9px;height:24px;font-size:13px;font-weight:600}
+  .bk-ln+.bk-ln{border-top:1px solid var(--line)}
+  .bk-ln.w{color:#fff;font-weight:800;background:rgba(198,244,50,.07)}.bk-ln.w .bk-r{color:var(--neon)}
+  .bk-ln.l{color:var(--muted)}
+  .bk-n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bk-n .ph{font-size:12px}
+  .bk-r{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;flex:none}
+  .bk-r small{font-size:12px;color:var(--neon);margin-left:4px}
+  .bk-ft{margin-top:auto;font-size:9.5px;color:var(--muted);padding:3px 9px;background:var(--bg-2);font-weight:700;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bk-tg{position:absolute;width:190px;background:var(--card);border:1.5px solid rgba(198,244,50,.45);border-radius:14px;overflow:hidden}
+  .bk-tg-h{height:40px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);background:var(--bg-2)}
+  .bk-tg-r{height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid var(--line);font-size:13px;font-weight:600}
+  .bk-tg-r b{width:16px;color:var(--muted)}.bk-tg-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bk-tg-r em{font-style:normal;font-size:12px;color:var(--muted)}
+  .bk-tg-r.pasa b{color:var(--neon)}.bk-tg-r.fuera{opacity:.45}
+  .bk-camp{position:absolute;width:160px;height:150px;border-radius:18px;border:1.5px dashed var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--muted)}
+  .bk-camp b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;text-transform:uppercase;color:#fff;line-height:1.05;margin-top:4px}
+  .bk-camp span{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  .bk-camp.si{border:2px solid var(--neon);background:linear-gradient(180deg,rgba(198,244,50,.2),rgba(198,244,50,.04));color:var(--neon)}
+
+  /* Árbol vertical (celular) */
+  .bkv{padding:16px 0 4px}
+  .bkv-et{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;color:#fff;margin:6px 0 10px;flex-wrap:wrap}
+  .bkv-et span{width:30px;height:30px;border-radius:9px;background:var(--neon);color:var(--neon-ink);display:grid;place-items:center;font-size:16px;flex:none}
+  .bkv-et.oro span{background:transparent;font-size:24px}
+  .bkv-et em{font-family:Inter,sans-serif;font-style:normal;font-size:12px;font-weight:600;color:var(--muted);text-transform:none;flex-basis:100%;margin-left:40px;margin-top:-6px}
+  .bkv-par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bkv-final{max-width:300px;margin:0 auto}
+  .bk-bx.st{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:74px}
+  .bk-bx.st .bk-ln{height:26px}
+  .bk-tg.st{position:relative;left:auto;top:auto;width:100%;height:auto}
+  .bk-tg-ver{display:block;width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:var(--neon);font-weight:700;font-size:13px;padding:11px;cursor:pointer}
+  .bk-con{display:block;width:100%;height:30px}
+  .bk-con path{fill:none;stroke:#3A4250;stroke-width:2}
+  .bk-con.on path{stroke:var(--neon);stroke-width:2.5}
+  .bk-camp.st{position:relative;left:auto;top:auto;width:100%;max-width:300px;height:auto;min-height:150px;margin:0 auto}
   .hidden{display:none!important}
 </style>
 </head>
@@ -157,7 +204,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T)cargar(
 /* ---------- Pintar ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{VISTA=b.dataset.v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));pintar();window.scrollTo({top:$('tabs').offsetTop,behavior:'smooth'});});
 function pintar(){
-  pintarCab();
+  pintarCab();$('app').style.maxWidth=VISTA==='llaves'?'1110px':'';
   ({inicio:vInicio,partidos:vPartidos,grupos:vGrupos,llaves:vLlaves,equipos:vEquipos,info:vInfo})[VISTA]();
 }
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
@@ -227,22 +274,99 @@ function vGrupos(){
     <div class="card">${GRUPO==='TG'?'<div class="lbl" style="margin-bottom:6px">Los 6 ganadores de la primera ronda, todos contra todos</div>':''}${tablaHTML(GRUPO)}</div>
     <h2 class="h2 cond">Partidos ${GRUPO==='TG'?'de la tabla general':'del grupo '+GRUPO}</h2><div class="card">${ms.map(filaM).join('')}</div><div class="pie"></div>`;
 }
-function caja(p,tit){
-  if(!p)return'';const g=TC.setsGanados(p.sets),fin=p.estado==='final',w=fin?(g[0]>g[1]?'a':'b'):'';
-  const ln=(l,i)=>`<div class="ln ${fin?(w===l?'w':'l'):''}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nomL(p,l)}</span><span>${p.estado==='programado'?'':g[i]}${p.estado==='en_vivo'?` <small style="color:var(--neon)">(${p.actual[i]})</small>`:''}</span></div>`;
-  return `<div class="bx ${p.estado==='en_vivo'?'vivo-b':''}">${ln('a',0)}${ln('b',1)}<div class="ft">${tit||esc(TC.nombreCodigo(p.codigo))} · ${p.estado==='en_vivo'?'<span style="color:#ff5c5c">EN VIVO</span>':esc(TC.fDiaCorto(p.programado)+' '+TC.fHora(p.programado))}</div></div>`;
+/* ---------- Llaves: cuadro con líneas (1ª ronda → tabla general → semis → final → campeón) ---------- */
+const BW=176,BH=70,GAP=14,CX=[0,226,452,678,890];
+function bxHTML(p,x,y,etq){
+  if(!p)return'';const g=TC.setsGanados(p.sets),fin=p.estado==='final',vivo=p.estado==='en_vivo',w=fin?(g[0]>g[1]?'a':'b'):'';
+  const ln=(l,i)=>`<div class="bk-ln ${fin?(w===l?'w':'l'):''}"><span class="bk-n">${nomL(p,l)}</span><span class="bk-r">${p.estado==='programado'?'':g[i]}${vivo?`<small>${p.actual[i]}</small>`:''}</span></div>`;
+  return `<button class="bk-bx ${vivo?'vivo':''} ${fin?'fin':''}" style="left:${x}px;top:${y}px" onclick="verPartido('${p.id}')">${ln('a',0)}${ln('b',1)}
+    <div class="bk-ft">${vivo?'<span style="color:#ff5c5c">● EN VIVO</span>':esc(etq||TC.nombreCodigo(p.codigo))}${!vivo&&!fin?' · '+esc(TC.diaSem(p.programado)+' '+TC.fHora(p.programado)):''}</div></button>`;
 }
+// línea en "codo" de (x1,y1) a (x2,y2)
+const codo=(x1,y1,x2,y2,on,punt,mx)=>{const m=mx!=null?x1+mx:x1+(x2-x1)/2;return `<path d="M${x1} ${y1} H${m} V${y2} H${x2}" class="${on?'on':''}" ${punt?'stroke-dasharray="5 5"':''}/>`;};
+/* En celular: árbol vertical. En computador: cuadro horizontal. */
+const conector=(tipo,on)=>{const c=on?'on':'';
+  if(tipo==='junta2')return `<svg class="bk-con ${c}" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0V12H75V0M50 12V34" vector-effect="non-scaling-stroke"/></svg>`;
+  if(tipo==='abre2')return `<svg class="bk-con ${c}" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V16M25 34V16H75V34" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<svg class="bk-con ${c}" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V26" vector-effect="non-scaling-stroke"/></svg>`;};
+function cajaV(p,etq){if(!p)return'';return bxHTML(p,0,0,etq).replace('class="bk-bx','class="bk-bx st');}
+function vLlavesMovil(){
+  const ps=T.partidos,by=c=>ps.find(p=>p.codigo===c),L=['L1','L2','L3','L4','L5','L6'].map(by),S1=by('S1'),S2=by('S2'),F=by('F'),T3=by('T');
+  const tg=TC.tabla(ps,'TG',T.equipos),tgFin=TC.grupoTerminado(ps,'TG'),fin=p=>p&&p.estado==='final';
+  const lFin=L.every(fin),camp=fin(F)?eq(TC.ganador(F)):null;
+  const etL=(p,i)=>'Llave '+(i+1)+' · '+(p?TC.nombreFuente(p.fuente_a).replace(/ grupo /,'')+' vs '+TC.nombreFuente(p.fuente_b).replace(/ grupo /,''):'');
+  $('app').innerHTML=`<div class="bkv">
+    <div class="bkv-et"><span>1</span>Primera ronda <em>6 llaves · el ganador sigue</em></div>
+    <div class="bkv-par" style="margin-bottom:10px">${cajaV(L[0],etL(L[0],0))}${cajaV(L[1],etL(L[1],1))}</div>
+    <div class="bkv-par" style="margin-bottom:10px">${cajaV(L[2],etL(L[2],2))}${cajaV(L[3],etL(L[3],3))}</div>
+    <div class="bkv-par">${cajaV(L[4],etL(L[4],4))}${cajaV(L[5],etL(L[5],5))}</div>${conector('junta2',lFin)}
+    <div class="bkv-et"><span>2</span>Tabla general <em>los 6 ganadores, todos contra todos</em></div>
+    <div class="bk-tg st"><div class="bk-tg-h">Pasan los 4 primeros a semifinales</div>
+      ${[0,1,2,3,4,5].map(i=>{const f=lFin?tg[i]:null;return `<div class="bk-tg-r ${i<4?'pasa':''} ${tgFin&&i>=4?'fuera':''}"><b>${i+1}</b><span>${f?esc(f.nombre):'<span class="ph">Ganador llave '+(i+1)+'</span>'}</span><em>${f&&f.pj?f.pg+' G · '+f.pp+' P':''}</em></div>`;}).join('')}
+      <button class="bk-tg-ver" onclick="GRUPO='TG';document.querySelector('#tabs [data-v=grupos]').click()">Ver tabla completa ›</button></div>
+    ${conector('abre2',tgFin)}
+    <div class="bkv-et"><span>3</span>Semifinales</div>
+    <div class="bkv-par">${cajaV(S1,'Semi 1 · 1° vs 4°')}${cajaV(S2,'Semi 2 · 2° vs 3°')}</div>${conector('junta2',fin(S1)&&fin(S2))}
+    <div class="bkv-et oro"><span>🏆</span>Gran final</div>
+    <div class="bkv-final">${cajaV(F,'Gran final')}</div>${conector('uno',fin(F))}
+    <div class="bk-camp st ${camp?'si':''}"><div style="font-size:44px">🏆</div><b>${camp?esc(camp.nombre):'¿Quién será el campeón?'}</b><span>${camp?'Campeón':'Por definir'}</span></div>
+    <div class="bkv-et" style="margin-top:22px"><span>🥉</span>3er puesto <em>los perdedores de semifinales</em></div>
+    <div class="bkv-final">${cajaV(T3,'3er puesto')}</div>
+  </div><div class="pie"></div>`;
+}
+let BK_MOVIL=null;
+window.addEventListener('resize',()=>{const m=window.innerWidth<760;if(VISTA==='llaves'&&T&&m!==BK_MOVIL)vLlaves();});
 function vLlaves(){
   const ps=T.partidos,by=c=>ps.find(p=>p.codigo===c);
   if(!ps.length){$('app').innerHTML='<div class="vacio">Las llaves se arman al terminar los grupos.</div>';return;}
-  const tg=TC.tabla(ps,'TG',T.equipos);
-  $('app').innerHTML=`<p class="muted" style="font-size:13px;margin:14px 0 4px">Desliza → para ver todas las fases.</p><div class="bracket">
-    <div class="col"><div class="lbl">Primera ronda</div>${['L1','L2','L3','L4','L5','L6'].map(c=>caja(by(c))).join('')}</div>
-    <div class="col"><div class="lbl">Tabla general</div><div class="bx">${tg.length?tg.map(f=>`<div class="ln ${f.pos<=4?'w':'l'}"><span>${f.pos}. ${esc(f.nombre)}</span><span>${f.pg}-${f.pp}</span></div>`).join(''):`<div class="ln"><span class="ph">Los 6 ganadores</span></div>`}<div class="ft">Todos contra todos · pasan 4</div></div>
-      <button class="btn btn-ghost btn-sm full" onclick="GRUPO='TG';VISTA='grupos';document.querySelector('#tabs [data-v=grupos]').click()">Ver tabla completa</button></div>
-    <div class="col"><div class="lbl">Semifinales</div>${caja(by('S1'),'1° vs 4°')}${caja(by('S2'),'2° vs 3°')}</div>
-    <div class="col"><div class="lbl">Final</div>${caja(by('F'),'🏆 Final')}<div class="lbl" style="margin-top:14px">3er puesto</div>${caja(by('T'),'🥉 3er puesto')}</div>
-  </div>${campeones()}<div class="pie"></div>`;
+  BK_MOVIL=window.innerWidth<760;if(BK_MOVIL)return vLlavesMovil();
+  const L=['L1','L2','L3','L4','L5','L6'].map(by),S1=by('S1'),S2=by('S2'),F=by('F'),T3=by('T');
+  const tg=TC.tabla(ps,'TG',T.equipos),tgFin=TC.grupoTerminado(ps,'TG');
+  const H=6*BH+5*GAP,top=34;                                // alto de la primera ronda
+  const TGH=6*34+40,tgY=top+(H-TGH)/2;                        // caja de la tabla general
+  const fila=i=>tgY+40+i*34+17;                               // centro de la fila i (0..5)
+  const s1y=fila(0)+(fila(3)-fila(0))/2-BH/2-36,s2y=fila(1)+(fila(2)-fila(1))/2-BH/2+60;
+  const fy=(s1y+s2y)/2,ty=fy+BH+70,cy=fy-20;
+  const W=CX[4]+176,alto=Math.max(top+H,ty+BH)+20;
+  // líneas
+  let L1='';
+  // los 6 ganadores se juntan en un solo tronco que entra a la tabla general
+  const entrada=tgY+TGH/2;
+  L.forEach((p,i)=>{const y=top+i*(BH+GAP)+BH/2;L1+=codo(CX[0]+BW,y,CX[1],entrada,p&&p.estado==='final',false,25);});
+  const ganTG=n=>tgFin&&tg[n];
+  L1+=codo(CX[1]+190,fila(0),CX[2],s1y+BH*0.33,ganTG(0),false,12)+codo(CX[1]+190,fila(3),CX[2],s1y+BH*0.66,ganTG(3),false,12);
+  L1+=codo(CX[1]+190,fila(1),CX[2],s2y+BH*0.33,ganTG(1),false,26)+codo(CX[1]+190,fila(2),CX[2],s2y+BH*0.66,ganTG(2),false,26);
+  L1+=codo(CX[2]+BW,s1y+BH/2,CX[3],fy+BH*0.33,S1&&S1.estado==='final',false,26)+codo(CX[2]+BW,s2y+BH/2,CX[3],fy+BH*0.66,S2&&S2.estado==='final',false,26);
+  L1+=codo(CX[2]+BW,s1y+BH/2+10,CX[3],ty+BH*0.33,false,true,12)+codo(CX[2]+BW,s2y+BH/2+10,CX[3],ty+BH*0.66,false,true,12);
+  L1+=codo(CX[3]+BW,fy+BH/2,CX[4],cy+60,F&&F.estado==='final');
+  const camp=F&&F.estado==='final'?eq(TC.ganador(F)):null;
+  const titulos=[['Primera ronda',CX[0]],['Tabla general',CX[1]],['Semifinales',CX[2]],['Final',CX[3]],['Campeón',CX[4]]];
+  $('app').innerHTML=`<p class="muted" style="font-size:13px;margin:14px 0 6px">Toca un partido para ver el detalle.</p>
+  <div class="bk-scroll"><div class="bk" style="width:${W}px;height:${alto}px">
+    <svg class="bk-svg" width="${W}" height="${alto}" aria-hidden="true">${L1}</svg>
+    ${titulos.map(([t,x])=>`<div class="bk-tit" style="left:${x}px">${t}</div>`).join('')}
+    ${L.map((p,i)=>bxHTML(p,CX[0],top+i*(BH+GAP),'Llave '+(i+1)+' · '+(p?TC.nombreFuente(p.fuente_a).replace(/ grupo /,'')+' vs '+TC.nombreFuente(p.fuente_b).replace(/ grupo /,''):''))).join('')}
+    <div class="bk-tg" style="left:${CX[1]}px;top:${tgY}px;height:${TGH}px"><div class="bk-tg-h">Todos contra todos · pasan 4</div>
+      ${[0,1,2,3,4,5].map(i=>{const f=tg[i];return `<div class="bk-tg-r ${i<4?'pasa':''} ${tgFin&&i>=4?'fuera':''}"><b>${i+1}</b><span>${f?esc(f.nombre):'<span class="ph">Ganador llave '+(i+1)+'</span>'}</span><em>${f&&f.pj?f.pg+'-'+f.pp:''}</em></div>`;}).join('')}</div>
+    ${bxHTML(S1,CX[2],s1y,'Semi 1 · 1° vs 4°')}${bxHTML(S2,CX[2],s2y,'Semi 2 · 2° vs 3°')}
+    ${bxHTML(F,CX[3],fy,'🏆 Gran final')}
+    <div class="bk-tit" style="left:${CX[3]}px;top:${ty-24}px">3er puesto</div>${bxHTML(T3,CX[3],ty,'🥉 Perdedores de semis')}
+    <div class="bk-camp ${camp?'si':''}" style="left:${CX[4]}px;top:${cy}px"><div style="font-size:40px">🏆</div><b>${camp?esc(camp.nombre):'¿Quién será?'}</b><span>${camp?'Campeón':'Por definir'}</span></div>
+  </div></div>
+  <div class="leyenda" style="margin-top:4px"><span><i></i>Avanza</span><span>— — Va por el 3er puesto</span><span>Semis: 1° vs 4° y 2° vs 3° de la tabla general</span></div>
+  ${campeones()}<div class="pie"></div>`;
+  const sc=document.querySelector('.bk-scroll');if(sc&&LLAVE_X)sc.scrollLeft=LLAVE_X;if(sc)sc.onscroll=()=>LLAVE_X=sc.scrollLeft;
+}
+let LLAVE_X=0;
+function verPartido(id){
+  const p=T.partidos.find(x=>x.id===id);if(!p)return;const g=TC.setsGanados(p.sets);
+  $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)this.parentNode.innerHTML=''"><div class="modal">
+    <div class="lbl">${esc(TC.nombreCodigo(p.codigo))} · ${esc(TC.FASES[p.fase])}</div>
+    <div class="card" style="margin:12px 0">${filaM(p)}</div>
+    <p class="muted" style="font-size:13px;margin:0 0 4px;text-transform:capitalize">${esc(TC.fDia(p.programado))} · ${esc(TC.fHora(p.programado))} · cancha ${p.cancha}</p>
+    <p class="muted" style="font-size:13px;margin:0">${esc(TC.reglaTexto(T.torneo.reglas[p.fase]))}${p.arbitro?' · Árbitro: '+esc(p.arbitro):''}</p>
+    ${p.estado==='programado'&&(!p.equipo_a||!p.equipo_b)?`<p class="muted" style="font-size:13px">Se define con: ${esc(TC.nombreFuente(p.fuente_a))} vs ${esc(TC.nombreFuente(p.fuente_b))}.</p>`:''}
+    <button class="btn btn-ghost full" style="margin-top:14px" onclick="$('modal').innerHTML=''">Cerrar</button></div></div>`;
 }
 function vEquipos(){
   $('app').innerHTML=`<div class="card" style="margin-top:14px">${T.equipos.map(e=>`<div class="m equipo" onclick="verEquipo('${e.id}')"><div class="h"><b style="color:var(--neon)">${e.grupo||'—'}</b><small>GRUPO</small></div>

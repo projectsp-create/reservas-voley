@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="estilos.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="torneo-comun.js"></script>
+<script src="torneo-comun.js?v=5.1"></script>
 <title>Campeonato · Vóley Playa Tesalia</title>
 <style>
   body{min-height:100vh}
@@ -182,6 +182,9 @@
 <div class="estado hidden" id="estado"><i></i><span id="estadoT">Conectando…</span></div>
 <div id="modal"></div>
 <script>
+if(window.TC&&!TC.normReglas){TC.normReglas=r=>{r=Object.assign({},r||{});['grupos','cuartos','llaves','general','semis','tercero','final'].forEach(k=>{if(!r[k])r[k]=r.semis||r.grupos||{sets:3,pts:21,ult:11,alargue:false};});return r;};}
+if(window.TC&&!TC.premioTit){TC.premioTit=p=>p.puesto===99?'⭐ Premio MVP':p.puesto+'° puesto';}
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pesos=n=>'$'+Math.round(n||0).toLocaleString('es-CO');

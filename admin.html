@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="estilos.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="torneo-comun.js"></script>
+<script src="torneo-comun.js?v=5.1"></script>
 <title>Panel · Vóley Playa</title>
 <meta name="robots" content="noindex">
 <style>
@@ -166,6 +166,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
+if(window.TC&&!TC.normReglas){TC.normReglas=r=>{r=Object.assign({},r||{});['grupos','cuartos','llaves','general','semis','tercero','final'].forEach(k=>{if(!r[k])r[k]=r.semis||r.grupos||{sets:3,pts:21,ult:11,alargue:false};});return r;};}
+if(window.TC&&!TC.premioTit){TC.premioTit=p=>p.puesto===99?'⭐ Premio MVP':p.puesto+'° puesto';}
+
 const VERSION='5.0';
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],DCORTO=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];

@@ -177,7 +177,7 @@ function vInicio(){
   const ahora=act?`<div class="card ahora ${vivo?'vivo':''}">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="lbl" style="color:${vivo?'#ff7d7d':'var(--neon)'}">${vivo?'● En juego':'Siguiente partido'}</span><span class="lbl">Cancha ${act.cancha}</span></div>
       <div class="eqs"><div class="vs">${esc(nom(act,'a'))}</div><div class="vsx">VS</div><div class="vs">${esc(nom(act,'b'))}</div></div>
-      <div class="meta-p"><span class="tag">${esc(TC.nombreCodigo(act.codigo))}</span><span class="tag">${esc(TC.diaSem(act.programado))} ${esc(TC.fHora(act.programado))}</span><span class="tag">${esc(TC.reglaTexto(P.torneo.reglas[act.fase]))}</span></div>
+      <div class="meta-p"><span class="tag">${esc(TC.nombreCodigo(act.codigo))}</span><span class="tag">${esc(TC.diaSem(act.programado))} ${esc(TC.fHora(act.programado))}</span><span class="tag">${esc(TC.reglaTexto(P.torneo.reglas[act.fase]))}</span>${vivo&&act.arbitro?`<span class="tag" style="color:#fff;border-color:var(--neon)">🧑‍⚖️ Pita: ${esc(act.arbitro)}</span>`:''}</div>
       <button class="btn btn-primary full" style="margin-top:16px;min-height:56px;font-size:18px" onclick="${vivo?'abrirJuego':'previa'}('${act.id}')">${vivo?'▶ Seguir marcando':'Preparar partido'}</button></div>`
     :`<div class="card vacio">${prox.length?'Los próximos partidos de esta cancha esperan resultados anteriores.':'No hay partidos pendientes aquí. ✓'}</div>`;
   const lista=LISTA==='prox'?prox:hechos;let dia='';
@@ -190,7 +190,7 @@ function vInicio(){
 }
 function fila(p){const g=TC.setsGanados(p.sets);
   return `<div class="fila" onclick="${p.estado==='en_vivo'?'abrirJuego':p.estado==='final'?'verFinal':'previa'}('${p.id}')"><div class="h">${horaHTML(p.programado)}<small>Cancha ${p.cancha}</small></div>
-    <div class="t"><div class="f">${esc(TC.nombreCodigo(p.codigo))}</div><div>${esc(nom(p,'a'))}</div><div>${esc(nom(p,'b'))}</div></div>
+    <div class="t"><div class="f">${esc(TC.nombreCodigo(p.codigo))}${p.estado!=='programado'&&p.arbitro?' · 🧑‍⚖️ '+esc(p.arbitro):''}</div><div>${esc(nom(p,'a'))}</div><div>${esc(nom(p,'b'))}</div></div>
     <div class="r">${p.estado==='programado'?'<span style="color:var(--muted)">›</span>':p.estado==='en_vivo'?'<span style="color:#ff5c5c;font-size:13px;font-family:Inter">● vivo</span>':g[0]+'-'+g[1]}</div></div>`;}
 
 /* ---------- Previa: 4 en cancha (con al menos una mujer) y saque ---------- */

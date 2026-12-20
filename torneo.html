@@ -102,6 +102,20 @@
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
   .modal{background:var(--card);border:1px solid var(--line-2);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow:auto}
   @media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:22px}}
+  .mclic{cursor:pointer}.m.mclic:hover{background:rgba(255,255,255,.03)}.card.live.mclic:hover{border-color:var(--neon)}
+  .pm-est{font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:99px;border:1px solid var(--line-2);color:var(--muted)}.pm-est.fin{color:var(--neon);border-color:var(--neon)}
+  .pm-marc{margin:14px 0;border:1px solid var(--line-2);border-radius:16px;overflow:hidden}
+  .pm-eq{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:800;color:#fff}.pm-eq+.pm-eq{border-top:1px solid var(--line)}
+  .pm-eq .saq{width:20px;text-align:center}.pm-eq .n{flex:1;min-width:0;font-size:17px;overflow:hidden;text-overflow:ellipsis}
+  .pm-eq .sg{font-family:'Bebas Neue',Impact,sans-serif;font-size:30px;color:var(--muted);min-width:22px;text-align:center}
+  .pm-eq .pt{font-family:'Bebas Neue',Impact,sans-serif;font-size:42px;line-height:1;color:var(--neon);min-width:52px;text-align:right}
+  .pm-eq.gana .sg{color:var(--neon)}.pm-eq.pierde{opacity:.55}
+  .pm-sets{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}.pm-sets th{font-size:11px;color:var(--muted);font-weight:700;padding:6px 4px;text-align:center}
+  .pm-sets td{padding:8px 4px;text-align:center;border-top:1px solid var(--line);color:var(--muted)}.pm-sets td.nm{text-align:left;color:#fff;font-weight:700;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pm-sets td.w{color:#fff;font-weight:800}.pm-sets td.act{color:var(--neon);font-weight:800}.pm-sets td.nd{opacity:.4}
+  .pm-datos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pm-d{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .pm-d span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.pm-d b{color:#fff;font-size:14px}
+  .pm-pls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pm-pl{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:13px;color:#e8e8e8}.pm-pl div{padding:2px 0}
 
   /* Cuadro de llaves */
   :root{--oro:#FFC24B;--bronce:#D08A4E}
@@ -211,7 +225,7 @@ function aplicarCambio(n){
   if(i<0){cargar();return;}
   const v=T.partidos[i],cambioPts=JSON.stringify(v.actual)!==JSON.stringify(n.actual)||JSON.stringify(v.sets)!==JSON.stringify(n.sets);
   T.partidos[i]=Object.assign({},v,n);if(cambioPts)CAMBIO.add(n.id);
-  if(!document.querySelector('.modal'))pintar();CAMBIO.clear();
+  pintar();CAMBIO.clear();
 }
 function conectar(){
   if(CANAL||!sb.channel)return;
@@ -230,6 +244,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{VISTA=b.data
 function pintar(){
   TURN=TC.turnos(T.partidos);pintarCab();$('app').style.maxWidth=VISTA==='llaves'?'1180px':'';
   ({inicio:vInicio,partidos:vPartidos,grupos:vGrupos,llaves:vLlaves,equipos:vEquipos,info:vInfo})[VISTA]();
+  if(MID&&document.querySelector('.modal'))verPartido(MID,true);
 }
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 /* Horas ocultas: se muestra día, cancha y turno (los partidos se pueden correr) */
@@ -253,7 +268,7 @@ function filaM(p){
   const r=l=>p.estado==='programado'?'':`<span class="r">${l==='a'?g[0]:g[1]}${vivo?` <small style="color:var(--neon);font-size:14px">(${p.actual[l==='a'?0:1]})</small>`:''}</span>`;
   const hc=TC.horaCorta(p.programado);
   const hcol=conHora()?`<b>${esc(hc.h)}<i>${hc.ap}</i></b>`:`<small style="margin:0 0 1px">TURNO</small><b>${TURN[p.id]||''}</b>`;
-  return `<div class="m"><div class="h">${hcol}<small>${vivo?'<span style="color:#ff5c5c">● VIVO</span>':esc(TC.diaSem(p.programado))+' · C'+p.cancha}</small></div>
+  return `<div class="m mclic" onclick="verPartido('${p.id}')"><div class="h">${hcol}<small>${vivo?'<span style="color:#ff5c5c">● VIVO</span>':esc(TC.diaSem(p.programado))+' · C'+p.cancha}</small></div>
     <div class="tt"><div class="f">${esc(TC.nombreCodigo(p.codigo))}${vivo?' · Cancha '+p.cancha:''}</div>
       <div class="e ${wa?'gana':wb?'pierde':''}"><span>${nomL(p,'a')}</span>${r('a')}</div><div class="e ${wb?'gana':wa?'pierde':''}"><span>${nomL(p,'b')}</span>${r('b')}</div>
       ${fin?`<div class="det">${p.sets.map(s=>s[0]+'-'+s[1]).join(' · ')}${p.wo?' · W.O.':''}</div>`:''}</div></div>`;
@@ -262,9 +277,9 @@ function tarjetaVivo(p){
   const g=TC.setsGanados(p.sets),fl=CAMBIO.has(p.id)?' flash':'',meta=TC.metaSet(p,T.torneo.reglas);
   const eqL=(l,i)=>`<div class="eq ${l}"><span class="saq">${p.saque===i?'🏐':''}</span><span class="n">${nomL(p,l)}</span>
     <span class="s">${p.sets.map(s=>`<span class="${s[i]>s[1-i]?'w':''}">${s[i]}</span>`).join('')}</span><span class="pt${fl}">${p.actual[i]}</span></div>`;
-  return `<div class="card live"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="vivo"><i></i>EN VIVO</span>
+  return `<div class="card live mclic" onclick="verPartido('${p.id}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="vivo"><i></i>EN VIVO</span>
     <span class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Cancha ${p.cancha}</span></div>
-    ${eqL('a',0)}${eqL('b',1)}<div class="lbl" style="text-align:right">Set ${p.sets.length+1} a ${meta} · sets ${g[0]}-${g[1]}</div></div>`;
+    ${eqL('a',0)}${eqL('b',1)}<div style="display:flex;justify-content:space-between;gap:8px;margin-top:2px"><span class="lbl" style="color:var(--neon)">Ver partido ›</span><span class="lbl">Set ${p.sets.length+1} a ${meta} · sets ${g[0]}-${g[1]}${p.arbitro?' · 🧑‍⚖️ '+esc(p.arbitro):''}</span></div></div>`;
 }
 function campeones(){
   const F=T.partidos.find(p=>p.codigo==='F'),T3=T.partidos.find(p=>p.codigo==='T');
@@ -447,22 +462,52 @@ function vCuartosMovil(){
     <div class="bkv-final">${cajaV(T3,'3er puesto','bronce')}</div>
   </div><div class="pie"></div>`;
 }
-function verPartido(id){
-  const p=T.partidos.find(x=>x.id===id);if(!p)return;const g=TC.setsGanados(p.sets);
-  $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)this.parentNode.innerHTML=''"><div class="modal">
-    <div class="lbl">${esc(TC.nombreCodigo(p.codigo))} · ${esc(TC.FASES[p.fase])}</div>
-    <div class="card" style="margin:12px 0">${filaM(p)}</div>
-    <p class="muted" style="font-size:13px;margin:0 0 4px">${esc(cuandoLargo(p))}</p>
-    <p class="muted" style="font-size:13px;margin:0">${esc(TC.reglaTexto(T.torneo.reglas[p.fase]))}${p.arbitro?' · Árbitro: '+esc(p.arbitro):''}</p>
+let MID=null,RELOJ=null;
+function cerrarM(){MID=null;clearInterval(RELOJ);RELOJ=null;$('modal').innerHTML='';}
+const minDe=(a,b)=>{if(!a)return'';const m=Math.max(0,Math.round(((b?new Date(b):new Date())-new Date(a))/60000));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min';};
+function verPartido(id,refresco){
+  const p=T.partidos.find(x=>x.id===id);if(!p)return;
+  const prevScroll=refresco&&document.querySelector('.modal')?document.querySelector('.modal').scrollTop:0;
+  MID=id;const g=TC.setsGanados(p.sets),vivo=p.estado==='en_vivo',fin=p.estado==='final',w=fin?TC.ganador(p):null;
+  const regla=T.torneo.reglas[p.fase],meta=vivo?TC.metaSet(p,T.torneo.reglas):null,fl=CAMBIO.has(p.id)?' flash':'';
+  const est=vivo?'<span class="vivo"><i></i>EN VIVO</span>':fin?'<span class="pm-est fin">FINAL</span>':'<span class="pm-est">POR JUGAR</span>';
+  const eqx=l=>eq(l==='a'?p.equipo_a:p.equipo_b);
+  const lado=(l,i)=>{const gana=fin&&w===(l==='a'?p.equipo_a:p.equipo_b),pierde=fin&&w&&!gana;
+    return `<div class="pm-eq ${gana?'gana':''} ${pierde?'pierde':''}"><span class="saq">${vivo&&p.saque===i?'🏐':''}</span><span class="n">${nomL(p,l)}${gana?' 🏆':''}</span>
+      <span class="sg">${p.estado==='programado'?'':g[i]}</span>${vivo?`<span class="pt${fl}">${p.actual[i]}</span>`:''}</div>`;};
+  const nS=Math.max(regla&&regla.sets||3,p.sets.length+(vivo?1:0));
+  const celda=(k,i)=>{const s=p.sets[k];if(s)return `<td class="${s[i]>s[1-i]?'w':''}">${s[i]}</td>`;if(vivo&&k===p.sets.length)return `<td class="act">${p.actual[i]}</td>`;return '<td class="nd">–</td>';};
+  const tabla=p.estado==='programado'?'':`<table class="pm-sets"><thead><tr><th></th>${Array.from({length:nS},(_,k)=>`<th>Set ${k+1}</th>`).join('')}</tr></thead><tbody>
+      ${['a','b'].map((l,i)=>`<tr><td class="nm">${nomL(p,l)}</td>${Array.from({length:nS},(_,k)=>celda(k,i)).join('')}</tr>`).join('')}</tbody></table>`;
+  const dato=(k,v)=>v?`<div class="pm-d"><span>${k}</span><b>${v}</b></div>`:'';
+  const plant=l=>{const e=eqx(l);if(!e)return'';return `<div class="pm-pl"><div class="lbl" style="color:${l==='a'?'var(--neon)':'#ff8a5c'}">${esc(e.nombre)}</div>${(e.jugadores||[]).map(j=>`<div>${esc(typeof j==='string'?j:j.nombre)}</div>`).join('')||'<div class="muted">—</div>'}</div>`;};
+  $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)cerrarM()"><div class="modal pm">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${est}<span class="lbl">${esc(TC.nombreCodigo(p.codigo))} · Cancha ${p.cancha}</span></div>
+    <div class="pm-marc">${lado('a',0)}${lado('b',1)}</div>
+    ${vivo?`<div class="lbl" style="text-align:center;margin:-4px 0 12px">Set ${p.sets.length+1} a ${meta} · se actualiza solo</div>`:''}
+    ${p.wo?'<div class="lbl" style="text-align:center;margin-bottom:10px">Ganado por W.O.</div>':''}
+    ${tabla}
+    <div class="pm-datos">
+      ${dato('🧑‍⚖️ Árbitro',p.arbitro?esc(p.arbitro):(p.estado==='programado'?'Por asignar':''))}
+      ${dato('Fase',esc(TC.FASES[p.fase])+(p.grupo&&p.grupo!=='TG'?' · Grupo '+esc(p.grupo):''))}
+      ${p.empezo?dato('Empezó',esc(TC.fHora(p.empezo))):''}
+      ${p.empezo?dato(fin?'Duró':'Lleva jugando',`<span id="pmDur">${minDe(p.empezo,fin?p.termino:null)}</span>`):''}
+      ${p.estado==='programado'?dato('Cuándo',esc(cuandoLargo(p))):''}
+      ${dato('Reglas',esc(TC.reglaTexto(regla)))}
+    </div>
     ${p.estado==='programado'&&(!p.equipo_a||!p.equipo_b)?`<p class="muted" style="font-size:13px">Se define con: ${esc(TC.nombreFuente(p.fuente_a))} vs ${esc(TC.nombreFuente(p.fuente_b))}.</p>`:''}
-    <button class="btn btn-ghost full" style="margin-top:14px" onclick="$('modal').innerHTML=''">Cerrar</button></div></div>`;
+    ${eqx('a')||eqx('b')?`<div class="lbl" style="margin:14px 0 6px">Jugadores</div><div class="pm-pls">${plant('a')}${plant('b')}</div>`:''}
+    <button class="btn btn-ghost full" style="margin-top:14px" onclick="cerrarM()">Cerrar</button></div></div>`;
+  if(prevScroll)document.querySelector('.modal').scrollTop=prevScroll;
+  clearInterval(RELOJ);RELOJ=null;
+  if(vivo&&p.empezo)RELOJ=setInterval(()=>{const d=$('pmDur');if(d)d.textContent=minDe(p.empezo,null);else{clearInterval(RELOJ);RELOJ=null;}},30000);
 }
 function vEquipos(){
   $('app').innerHTML=`<div class="card" style="margin-top:14px">${T.equipos.map(e=>`<div class="m equipo" onclick="verEquipo('${e.id}')"><div class="h"><b style="color:var(--neon)">${e.grupo||'—'}</b><small>GRUPO</small></div>
     <div class="tt"><div class="e" style="color:#fff;font-weight:800"><span>${esc(e.nombre)}</span><span style="color:var(--muted)">›</span></div><div class="det">${e.jugadores.map(esc).join(' · ')}</div></div></div>`).join('')||'<div class="vacio">Aún no hay equipos.</div>'}</div><div class="pie"></div>`;
 }
 function verEquipo(id){
-  const e=eq(id),ms=T.partidos.filter(p=>p.equipo_a===id||p.equipo_b===id);
+  MID=null;const e=eq(id),ms=T.partidos.filter(p=>p.equipo_a===id||p.equipo_b===id);
   $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)this.parentNode.innerHTML=''"><div class="modal">
     <div class="lbl">${e.grupo?'Grupo '+e.grupo:''}</div><div class="cond" style="font-size:32px;color:#fff;line-height:1">${esc(e.nombre)}</div>
     <p class="muted" style="margin:8px 0 0">${e.jugadores.map(esc).join(' · ')}</p>

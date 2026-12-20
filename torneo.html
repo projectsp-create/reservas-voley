@@ -197,7 +197,7 @@ async function cargar(){
   if(r.error&&PREVIA){$('cab').innerHTML='<h1 class="cond">Vista previa</h1><div class="meta">Solo para administradores.</div>';$('app').innerHTML='<div class="vacio">🔒 Para ver la vista previa entra primero al panel o a la app de árbitros en este mismo navegador.<br><a class="btn btn-primary btn-sm" style="margin-top:14px;display:inline-flex" href="admin.html">Ir al panel</a></div>';return;}
   if(r.error){if(!T)$('app').innerHTML='<div class="vacio">No se pudo cargar. Revisa tu conexión.<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="cargar()">Reintentar</button></div>';return;}
   if(!r.data){$('cab').innerHTML='<h1 class="cond">Campeonato</h1><div class="meta">Pronto anunciaremos el próximo campeonato.</div>';$('app').innerHTML='<div class="vacio">🏐 No hay un campeonato publicado en este momento.</div>';return;}
-  T=r.data;T.partidos.forEach(p=>p.sets=p.sets||[]);
+  T=r.data;T.partidos.forEach(p=>p.sets=p.sets||[]);T.torneo.reglas=TC.normReglas(T.torneo.reglas);
   document.title=T.torneo.nombre+' · Vóley Playa Tesalia';
   $('tabs').classList.remove('hidden');pintar();
   if(PREVIA){if(!POLL)POLL=setInterval(()=>{if(!document.hidden)cargar();},20000);EN_VIVO=false;pintarEstado();}else conectar();
@@ -243,7 +243,7 @@ function pintarCab(){
   const t=T.torneo,vivos=T.partidos.filter(p=>p.estado==='en_vivo').length,pr=t.premios||[];
   $('cab').innerHTML=`${vivos?`<div style="margin-top:14px"><span class="vivo"><i></i>EN VIVO · ${vivos} PARTIDO${vivos>1?'S':''}</span></div>`:''}
     <h1 class="cond">${esc(t.nombre)}</h1><div class="meta">${esc(cap(rangoFechas(t)))} · ${t.inscritos} equipos</div>
-    ${pr.length?`<div class="premios">${pr.map(p=>`<div class="premio ${p.puesto===1?'oro':''}"><div class="p">${p.puesto===1?'🏆 ':''}${p.puesto}° PUESTO</div><div class="v">${pesos(p.valor)}</div>${p.extra?`<div style="font-size:11px;color:var(--muted);margin-top:2px;max-width:160px">+ ${esc(p.extra)}</div>`:''}</div>`).join('')}</div>`:''}`;
+    ${pr.length?`<div class="premios">${pr.map(p=>`<div class="premio ${p.puesto===1?'oro':''}"><div class="p">${p.puesto===1?'🏆 ':''}${p.puesto===99?'⭐ MVP':p.puesto+'° PUESTO'}</div><div class="v">${p.valor?pesos(p.valor):p.puesto===99?'Premio':'Premio'}</div>${p.extra?`<div style="font-size:11px;color:var(--muted);margin-top:2px;max-width:170px">${p.valor?'+ ':''}${esc(p.extra)}</div>`:''}</div>`).join('')}</div>`:''}`;
 }
 function filaM(p){
   const g=TC.setsGanados(p.sets),fin=p.estado==='final',vivo=p.estado==='en_vivo',wa=fin&&g[0]>g[1],wb=fin&&g[1]>g[0];
@@ -292,10 +292,10 @@ function vPartidos(){
     <div class="card">${lista.map(p=>{const c=p.fase!==fase?`<div class="lbl" style="margin:${fase?'18px':'0'} 0 2px;color:var(--neon)">${esc(TC.FASES[p.fase])}</div>`:'';fase=p.fase;return c+filaM(p);}).join('')}</div><div class="pie"></div>`;
 }
 function tablaHTML(g){
-  const filas=TC.tabla(T.partidos,g,T.equipos),pasan=g==='TG'?4:3;
+  const CUARTOS=T.partidos.some(p=>p.fase==='cuartos'),filas=TC.tabla(T.partidos,g,T.equipos),pasan=g==='TG'||CUARTOS?4:3;
   return `<table class="t"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PP</th><th>Sets</th><th>+/-</th></tr></thead><tbody>
     ${filas.map(f=>`<tr class="${f.pos<=pasan?'pasa':''}"><td>${f.pos}</td><td>${esc(f.nombre)}${f.vivo?' <span style="color:#ff5c5c;font-size:10px">●</span>':''}</td><td>${f.pj}</td><td><b style="color:#fff">${f.pg}</b></td><td>${f.pp}</td><td>${f.sf}-${f.sc}</td><td>${f.pf-f.pc>0?'+':''}${f.pf-f.pc}</td></tr>`).join('')}
-    </tbody></table><div class="leyenda"><span><i></i>${g==='TG'?'Pasan a semifinales':'Pasan a la primera ronda'}</span><span>Desempate: ganados · sets · puntos</span></div>`;
+    </tbody></table><div class="leyenda"><span><i></i>${g==='TG'?'Pasan a semifinales':CUARTOS?'Pasan a cuartos de final':'Pasan a la primera ronda'}</span><span>Desempate: ganados · sets · puntos</span></div>`;
 }
 function vGrupos(){
   const ps=T.partidos;if(!ps.length){$('app').innerHTML='<div class="vacio">Los grupos se conocen después del sorteo.</div>';return;}
@@ -324,6 +324,7 @@ const codo=(x1,y1,x2,y2,est,punt,mx)=>{const m=mx!=null?x1+mx:x1+(x2-x1)/2,dy=y2
 const conector=(tipo,on)=>{const c=on?'on':'';
   if(tipo==='junta2')return `<svg class="bk-con ${c}" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0V12H75V0M50 12V34" vector-effect="non-scaling-stroke"/></svg>`;
   if(tipo==='abre2')return `<svg class="bk-con ${c}" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V16M25 34V16H75V34" vector-effect="non-scaling-stroke"/></svg>`;
+  if(tipo==='par')return `<svg class="bk-con ${c}" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0V26M75 0V26" vector-effect="non-scaling-stroke"/></svg>`;
   return `<svg class="bk-con ${c}" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V26" vector-effect="non-scaling-stroke"/></svg>`;};
 function cajaV(p,etq,cls){if(!p)return'';return bxHTML(p,0,0,etq,cls).replace('class="bk-bx','class="bk-bx st');}
 function vLlavesMovil(){
@@ -355,7 +356,9 @@ window.addEventListener('resize',()=>{const m=window.innerWidth<760;if(VISTA==='
 function vLlaves(){
   const ps=T.partidos,by=c=>ps.find(p=>p.codigo===c);
   if(!ps.length){$('app').innerHTML='<div class="vacio">Las llaves se arman al terminar los grupos.</div>';return;}
-  BK_MOVIL=window.innerWidth<760;if(BK_MOVIL)return vLlavesMovil();
+  BK_MOVIL=window.innerWidth<760;
+  if(ps.some(p=>p.fase==='cuartos'))return BK_MOVIL?vCuartosMovil():vCuartos();
+  if(BK_MOVIL)return vLlavesMovil();
   const L=['L1','L2','L3','L4','L5','L6'].map(by),S1=by('S1'),S2=by('S2'),F=by('F'),T3=by('T'),fin=p=>p&&p.estado==='final';
   const tg=TC.tabla(ps,'TG',T.equipos),tgFin=TC.grupoTerminado(ps,'TG'),lFin=L.every(fin);
   const top=70,H=6*BH+5*GAP;                                   // alto de la primera ronda
@@ -393,6 +396,54 @@ function vLlaves(){
   const sc=document.querySelector('.bk-scroll');if(sc&&LLAVE_X)sc.scrollLeft=LLAVE_X;if(sc)sc.onscroll=()=>LLAVE_X=sc.scrollLeft;
 }
 let LLAVE_X=0;
+/* ---------- Formato de 2 grupos: cuartos → semis → final → campeón ---------- */
+function vCuartos(){
+  const ps=T.partidos,by=c=>ps.find(p=>p.codigo===c),fin=p=>p&&p.estado==='final';
+  const Qv=['Q1','Q3','Q2','Q4'].map(by),S1=by('S1'),S2=by('S2'),F=by('F'),T3=by('T');   // en orden visual: arriba los que van a la semi 1
+  const top=70,G2=34,qy=i=>top+i*(BH+G2)+(i>=2?24:0);
+  const s1y=(qy(0)+qy(1))/2,s2y=(qy(2)+qy(3))/2,fy=(s1y+s2y)/2,ty=qy(3)+BH+48,cy=fy-38;
+  const X=[0,250,500,750],W=X[3]+196,alto=ty+BH+24;
+  const C=fin(F)?TC.ganador(F):null,gano=(p,id)=>fin(p)&&TC.ganador(p)===id;
+  let lin='';
+  Qv.forEach((p,i)=>{const sy=i<2?s1y:s2y;lin+=codo(X[0]+BW,qy(i)+BH/2,X[1],sy+BH*(i%2?.64:.36),C&&gano(p,C)?'oro':fin(p),false,30);});
+  lin+=codo(X[1]+BW,s1y+BH/2,X[2],fy+BH*.36,C&&gano(S1,C)?'oro':fin(S1),false,30)+codo(X[1]+BW,s2y+BH/2,X[2],fy+BH*.64,C&&gano(S2,C)?'oro':fin(S2),false,30);
+  lin+=codo(X[1]+BW,s1y+BH-12,X[2],ty+BH*.36,'',true,14)+codo(X[1]+BW,s2y+BH-12,X[2],ty+BH*.64,'',true,14);
+  lin+=codo(X[2]+BW,fy+BH/2,X[3],cy+75,C?'oro':'');
+  const camp=C?eq(C):null;
+  const cuando=f=>{const p=ps.find(x=>x.fase===f);return p?(conHora()?cap(TC.diaSem(p.programado))+' '+TC.fHora(p.programado):cap(TC.fDia(p.programado).split(',')[0])):'';};
+  const cols=[['Cuartos de final',cuando('cuartos')],['Semifinales',cuando('semis')],['Final',cuando('final')],['Campeón','']];
+  $('app').innerHTML=`<p class="muted" style="font-size:13px;margin:16px 0 8px">Toca un partido para ver el detalle. ${C?'<span style="color:var(--oro)">━ Camino del campeón</span>':''}</p>
+  <div class="bk-scroll"><div class="bk" style="width:${W}px;height:${alto}px">
+    ${X.map((x,i)=>`<div class="bk-col" style="left:${x-12}px;width:${(i===3?196:BW)+24}px;height:${alto}px"></div>`).join('')}
+    <svg class="bk-svg" width="${W}" height="${alto}" aria-hidden="true">${lin}</svg>
+    ${cols.map(([t,c],i)=>`<div class="bk-tit" style="left:${X[i]}px"><b>${t}</b>${c?`<span>${esc(c)}</span>`:''}</div>`).join('')}
+    ${Qv.map((p,i)=>bxHTML(p,X[0],qy(i),p?TC.nombreCodigo(p.codigo):'')).join('')}
+    ${bxHTML(S1,X[1],s1y,'Semi 1')}${bxHTML(S2,X[1],s2y,'Semi 2')}
+    ${bxHTML(F,X[2],fy,'Gran final','oro')}
+    <div class="bk-sub" style="left:${X[2]}px;top:${ty-22}px">🥉 3er puesto</div>${bxHTML(T3,X[2],ty,'Perdedores de semis','bronce')}
+    <div class="bk-camp ${camp?'si':''}" style="left:${X[3]}px;top:${cy}px"><div class="tro">🏆</div><b>${camp?esc(camp.nombre):'¿Quién será?'}</b><span>${camp?'Campeón':'Por definir'}</span></div>
+  </div></div>
+  <div class="leyenda" style="margin-top:2px"><span>Cuartos: 1A–4B · 2A–3B · 3A–2B · 4A–1B</span><span>— — Van por el 3er puesto</span></div>
+  ${campeones()}<div class="pie"></div>`;
+  const sc=document.querySelector('.bk-scroll');if(sc&&LLAVE_X)sc.scrollLeft=LLAVE_X;if(sc)sc.onscroll=()=>LLAVE_X=sc.scrollLeft;
+}
+function vCuartosMovil(){
+  const ps=T.partidos,by=c=>ps.find(p=>p.codigo===c),fin=p=>p&&p.estado==='final';
+  const Q1=by('Q1'),Q2=by('Q2'),Q3=by('Q3'),Q4=by('Q4'),S1=by('S1'),S2=by('S2'),F=by('F'),T3=by('T');
+  const camp=fin(F)?eq(TC.ganador(F)):null;
+  $('app').innerHTML=`<div class="bkv">
+    <div class="bkv-et"><span>1</span>Cuartos de final <em>los 4 primeros de cada grupo, cruzados</em></div>
+    <div class="bkv-par" style="margin-bottom:10px">${cajaV(Q1,'Cuartos 1')}${cajaV(Q2,'Cuartos 2')}</div>
+    <div class="bkv-par">${cajaV(Q3,'Cuartos 3')}${cajaV(Q4,'Cuartos 4')}</div>${conector('par',fin(Q1)&&fin(Q3)&&fin(Q2)&&fin(Q4))}
+    <div class="bkv-et"><span>2</span>Semifinales <em>izquierda: cuartos 1 y 3 · derecha: cuartos 2 y 4</em></div>
+    <div class="bkv-par">${cajaV(S1,'Semi 1')}${cajaV(S2,'Semi 2')}</div>${conector('junta2',fin(S1)&&fin(S2))}
+    <div class="bkv-et oro"><span>🏆</span>Gran final</div>
+    <div class="bkv-final">${cajaV(F,'Gran final','oro')}</div>${conector('uno',fin(F))}
+    <div class="bk-camp st ${camp?'si':''}"><div class="tro">🏆</div><b>${camp?esc(camp.nombre):'¿Quién será el campeón?'}</b><span>${camp?'Campeón':'Por definir'}</span></div>
+    <div class="bkv-et" style="margin-top:22px"><span>🥉</span>3er puesto <em>los perdedores de semifinales</em></div>
+    <div class="bkv-final">${cajaV(T3,'3er puesto','bronce')}</div>
+  </div><div class="pie"></div>`;
+}
 function verPartido(id){
   const p=T.partidos.find(x=>x.id===id);if(!p)return;const g=TC.setsGanados(p.sets);
   $('modal').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)this.parentNode.innerHTML=''"><div class="modal">
@@ -417,8 +468,9 @@ function verEquipo(id){
 }
 function vInfo(){
   const t=T.torneo,jor=(t.jornadas||[]).map(j=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>${esc(cap(TC.fDia(j.fecha+'T12:00:00-05:00')))}</span><b style="color:#fff">${esc(hhmm(j.desde))}${j.hasta?' – '+esc(hhmm(j.hasta)):' hasta terminar'}</b></div>`).join('');
-  const fases=['grupos','llaves','general','semis','tercero','final'].map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${TC.FASES[k]}</span><span class="muted" style="text-align:right">${esc(TC.reglaTexto(t.reglas[k]))}</span></div>`).join('');
-  $('app').innerHTML=`<div class="card" style="margin-top:14px"><div class="lbl">Premios</div>${(t.premios||[]).map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span>${p.puesto===1?'🏆':p.puesto===2?'🥈':p.puesto===3?'🥉':'🏅'} ${p.puesto}° puesto${p.extra?`<br><small class="muted">+ ${esc(p.extra)}</small>`:''}</span><b class="cond" style="font-size:22px;color:${p.puesto===1?'var(--neon)':'#fff'}">${pesos(p.valor)}</b></div>`).join('')}
+  const hay=new Set(T.partidos.map(p=>p.fase)),lst=(hay.size?['grupos','cuartos','llaves','general','semis','tercero','final'].filter(k=>hay.has(k)):['grupos','cuartos','semis','tercero','final']);
+  const fases=lst.map(k=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${TC.FASES[k]}</span><span class="muted" style="text-align:right">${esc(TC.reglaTexto(t.reglas[k]))}</span></div>`).join('');
+  $('app').innerHTML=`<div class="card" style="margin-top:14px"><div class="lbl">Premios</div>${(t.premios||[]).map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span>${p.puesto===99?'⭐':p.puesto===1?'🏆':p.puesto===2?'🥈':p.puesto===3?'🥉':'🏅'} ${esc(TC.premioTit(p).replace('⭐ ',''))}${p.extra?`<br><small class="muted">${p.valor?'+ ':''}${esc(p.extra)}</small>`:''}</span><b class="cond" style="font-size:22px;color:${p.puesto===1?'var(--neon)':'#fff'}">${p.valor?pesos(p.valor):''}</b></div>`).join('')}
       <p class="muted" style="font-size:13px;margin:10px 0 0">Inscripción: <b style="color:#fff">${pesos(t.inscripcion)}</b> por equipo · Cupos: ${t.cupos} equipos</p></div>
     <div class="card"><div class="lbl">Horarios</div>${jor}</div>
     <div class="card"><div class="lbl">Sets por fase</div>${fases}</div>

@@ -150,7 +150,7 @@ async function salir(){try{await sb.auth.signOut();}catch(e){}P=null;vLogin();}
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!P)cargar();});
 
 async function cargar(silencio){
-  try{P=await rpc('arbitro_panel');}
+  try{P=await rpc('arbitro_panel');if(P&&P.torneo)P.torneo.reglas=TC.normReglas(P.torneo.reglas);}
   catch(e){if(/NO_ARBITRO/.test(e.message)){const {data}=await sb.auth.getSession();vLogin('El correo '+((data&&data.session&&data.session.user.email)||'')+' no está registrado como árbitro. Pídele al administrador que te agregue.');$('btnSalir').classList.remove('hidden');return;}
     if(!silencio)toast(e.message,true);return;}
   $('btnSalir').classList.remove('hidden');$('sync').classList.remove('hidden');$('btnCamp').classList.toggle('hidden',!P.torneo);

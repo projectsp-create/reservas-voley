@@ -298,15 +298,15 @@ function irA(f){if(!f)return;FECHA=f;construir();pintar();}
 
 /* ---------- 🏆 Torneo (v5.0) ---------- */
 let TOR=null,TOSUB='equipos',TOFILTRO='pend',TCARGANDO=false;
-const T_DEF={nombre:'Copa Decembrina de Vóley Playa',fecha_inicio:'2026-12-19',fecha_fin:'2026-12-20',duracion_min:40,cupos:20,inscripcion:150000,
-  jornadas:[{fecha:'2026-12-19',desde:'15:00',hasta:'23:00'},{fecha:'2026-12-20',desde:'08:00',hasta:''}],
-  premios:[{puesto:1,valor:750000,extra:'Uniformes de regalo para todo el equipo'},{puesto:2,valor:500000,extra:''},{puesto:3,valor:350000,extra:''},{puesto:4,valor:250000,extra:''}],
-  reglamento:'• Equipos mixtos: 4 jugadores en cancha, siempre con al menos una mujer.\n• Se inscriben 5 jugadores por equipo.\n• Partidos a 2 de 3 sets: los dos primeros a 21 puntos y el tercero a 11, sin alargue.\n• Grupos de 5, todos contra todos. Pasan los 3 primeros de cada grupo.\n• Primera ronda por llaves. Los 6 ganadores juegan una tabla general todos contra todos.\n• Los 4 primeros de la tabla general juegan semifinales (1° vs 4° y 2° vs 3°).\n• Desempate en tablas: partidos ganados, diferencia de sets y diferencia de puntos.',
-  reglas:{grupos:{sets:3,pts:21,ult:11,alargue:false},llaves:{sets:3,pts:21,ult:11,alargue:false},general:{sets:3,pts:21,ult:11,alargue:false},semis:{sets:3,pts:21,ult:11,alargue:false},tercero:{sets:3,pts:21,ult:11,alargue:false},final:{sets:3,pts:21,ult:11,alargue:false}},
+const T_DEF={nombre:'Copa Decembrina de Vóley Playa',fecha_inicio:'2026-12-20',fecha_fin:'2026-12-20',duracion_min:40,cupos:11,inscripcion:150000,
+  jornadas:[{fecha:'2026-12-20',desde:'07:30',hasta:''}],
+  premios:[{puesto:1,valor:700000,extra:'Uniformes y refrigerios'},{puesto:2,valor:350000,extra:'Uniformes y refrigerios'},{puesto:3,valor:0,extra:'Uniformes y refrigerios'},{puesto:4,valor:0,extra:'Uniformes y refrigerios'},{puesto:99,valor:0,extra:'Reconocimiento al mejor jugador del campeonato'}],
+  reglamento:'• Equipos mixtos: 4 jugadores en cancha, siempre con al menos una mujer.\n• Se inscriben 5 jugadores por equipo.\n• Todos los partidos a 2 de 3 sets: los dos primeros a 21 y el tercero a 11, sin alargue.\n• 2 grupos sorteados por la plataforma, todos contra todos.\n• Clasifican los 4 primeros de cada grupo a cuartos: 1A–4B, 2A–3B, 3A–2B y 4A–1B.\n• Semifinales: ganador 1A–4B vs ganador 3A–2B, y ganador 2A–3B vs ganador 4A–1B. Luego 3er puesto y final.\n• Desempate en grupos: partidos ganados, diferencia de sets y diferencia de puntos.\n• Programación de corrido: los partidos se pueden adelantar o correr.\n• Premio especial MVP al mejor jugador.',
+  reglas:{grupos:{sets:3,pts:21,ult:11,alargue:false},cuartos:{sets:3,pts:21,ult:11,alargue:false},llaves:{sets:3,pts:21,ult:11,alargue:false},general:{sets:3,pts:21,ult:11,alargue:false},semis:{sets:3,pts:21,ult:11,alargue:false},tercero:{sets:3,pts:21,ult:11,alargue:false},final:{sets:3,pts:21,ult:11,alargue:false}},
   publico:false,bloquear_reservas:true};
 async function cargarTorneo(silencio){
   if(TCARGANDO)return;TCARGANDO=true;
-  try{TOR=await rpc('torneo_admin');if(VISTA==='torneo')vTorneo();}
+  try{TOR=await rpc('torneo_admin');if(TOR&&TOR.torneo)TOR.torneo.reglas=TC.normReglas(TOR.torneo.reglas);if(VISTA==='torneo')vTorneo();}
   catch(e){if(!silencio)toast(e.message,true);}finally{TCARGANDO=false;}}
 const tEq=id=>(TOR.equipos||[]).find(e=>e.id===id);
 const tNomP=(p,lado)=>{const id=lado==='a'?p.equipo_a:p.equipo_b;const e=id&&tEq(id);return e?esc(e.nombre):`<span class="muted">${esc(TC.nombreFuente(lado==='a'?p.fuente_a:p.fuente_b))}</span>`;};
@@ -419,13 +419,17 @@ async function tPagado(id,v,b){b.disabled=true;try{await rpc('torneo_equipo_paga
 
 /* Grupos */
 function tTablaHTML(g){
-  const ps=TOR.partidos||[],filas=TC.tabla(ps,g,TOR.equipos),fin=TC.grupoTerminado(ps,g),pasan=g==='TG'?4:3;
+  const ps=TOR.partidos||[],filas=TC.tabla(ps,g,TOR.equipos),fin=TC.grupoTerminado(ps,g),pasan=g==='TG'||ps.some(p=>p.fase==='cuartos')?4:3;
   return `<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><thead><tr class="muted" style="font-size:11px"><th style="text-align:left;padding:6px 2px">#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>PG</th><th>Sets</th><th>Pts</th></tr></thead><tbody>
    ${filas.map(f=>`<tr style="border-top:1px solid var(--line)${f.pos<=pasan?';background:rgba(198,244,50,.06)':''}"><td style="padding:7px 2px;font-weight:800;color:${f.pos<=pasan?'var(--neon)':'var(--muted)'}">${f.pos}</td>
      <td style="font-weight:600;color:#fff">${esc(f.nombre)}${f.vivo?' <span style="color:#ff5c5c;font-size:11px">● vivo</span>':''}</td><td class="center">${f.pj}</td><td class="center"><b>${f.pg}</b></td><td class="center">${f.sf}-${f.sc}</td><td class="center">${f.pf-f.pc>0?'+':''}${f.pf-f.pc}</td></tr>`).join('')}
    </tbody></table>${fin?'<p class="muted" style="font-size:11px;margin:6px 0 0">✓ Grupo terminado</p>':''}`;}
+let T_NG=null;   // número de grupos para el sorteo (2 → cuartos · 4 → llaves + tabla general)
 function tGrupos(){
-  const eq=TOR.equipos||[],ps=TOR.partidos||[],cal=ps.length>0,grupos=['A','B','C','D'];
+  const eq=TOR.equipos||[],ps=TOR.partidos||[],cal=ps.length>0;
+  if(T_NG===null)T_NG=eq.length<=12?2:4;
+  const usados=[...new Set(eq.map(e=>e.grupo).filter(Boolean))].sort(),grupos=cal?[...new Set(ps.filter(p=>p.fase==='grupos').map(p=>p.grupo))].sort():['A','B','C','D'].slice(0,T_NG);
+  const cuartos=T_NG===2,nPart=(()=>{const g=['A','B','C','D'].slice(0,T_NG).map((_,i)=>Math.floor(eq.length/T_NG)+(i<eq.length%T_NG?1:0));return g.reduce((a,n)=>a+n*(n-1)/2,0)+(cuartos?8:25);})();
   if(cal){
     const hayTG=ps.some(p=>p.grupo==='TG'&&(p.equipo_a||p.equipo_b));
     $('tSub').innerHTML=grupos.map(g=>`<div class="card"><h3 style="margin:0">Grupo ${g}</h3>${tTablaHTML(g)}</div>`).join('')+
@@ -435,19 +439,22 @@ function tGrupos(){
     return;}
   const sin=eq.filter(e=>!e.grupo).length;
   $('tSub').innerHTML=`<div class="card"><h3 style="margin-top:0">Sorteo de grupos</h3>
-    <p class="muted" style="font-size:13px;margin-top:0">${eq.length} equipos → 4 grupos. ${eq.length===TOR.torneo.cupos?'Ya están todos ✓':'Faltan '+(TOR.torneo.cupos-eq.length)+' por inscribir (puedes sortear igual).'}</p>
-    <button class="btn btn-primary full" ${eq.length<12?'disabled':''} onclick="tSortear(this)">🎲 Sortear al azar</button>
+    <div class="seg" style="display:flex;gap:4px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:10px">
+      <button class="chip ${T_NG===2?'neon':''}" style="flex:1;cursor:pointer" onclick="T_NG=2;tGrupos()">2 grupos · pasan 4 a cuartos</button>
+      <button class="chip ${T_NG===4?'neon':''}" style="flex:1;cursor:pointer" onclick="T_NG=4;tGrupos()">4 grupos · pasan 3</button></div>
+    <p class="muted" style="font-size:13px;margin-top:0">${eq.length} equipos → ${T_NG} grupos${cuartos?' (cuartos cruzados 1A–4B, 2A–3B, 3A–2B, 4A–1B)':''}. ${eq.length===TOR.torneo.cupos?'Ya están todos ✓':'Faltan '+(TOR.torneo.cupos-eq.length)+' por inscribir (puedes sortear igual).'}</p>
+    <button class="btn btn-primary full" ${eq.length<T_NG*4?'disabled':''} onclick="tSortear(this)">🎲 Sortear al azar</button>
     <p class="muted" style="font-size:12px;margin:12px 0 6px">O asígnalos a mano:</p>
     ${eq.map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;font-weight:600;color:#fff;min-width:0">${esc(e.nombre)}</span>
       <select class="tgSel" data-id="${e.id}" style="width:90px" aria-label="Grupo de ${esc(e.nombre)}"><option value="">—</option>${grupos.map(g=>`<option ${e.grupo===g?'selected':''}>${g}</option>`).join('')}</select></div>`).join('')}
     <button class="btn btn-ghost full" style="margin-top:10px" ${eq.length?'':'disabled'} onclick="tGruposManual(this)">Guardar grupos a mano</button></div>
-   ${eq.some(e=>e.grupo)?`<div class="card">${grupos.map(g=>`<div style="margin-bottom:10px"><b style="color:var(--neon)">Grupo ${g}</b><div class="muted" style="font-size:13px">${eq.filter(e=>e.grupo===g).sort((a,b)=>(a.orden||0)-(b.orden||0)).map(e=>esc(e.nombre)).join(' · ')||'—'}</div></div>`).join('')}
+   ${eq.some(e=>e.grupo)?`<div class="card">${(usados.length?usados:grupos).map(g=>`<div style="margin-bottom:10px"><b style="color:var(--neon)">Grupo ${g}</b><div class="muted" style="font-size:13px">${eq.filter(e=>e.grupo===g).sort((a,b)=>(a.orden||0)-(b.orden||0)).map(e=>esc(e.nombre)).join(' · ')||'—'}</div></div>`).join('')}
      <button class="btn btn-primary full" ${sin?'disabled':''} onclick="tGenerar(this)">📅 Armar calendario de partidos</button>
-     <p class="muted" style="font-size:12px;margin:8px 0 0">${sin?sin+' equipo(s) sin grupo.':'Se arman los '+(eq.length*2+25)+' partidos con hora y cancha. Después se pueden mover.'}</p></div>`:''}`;
+     <p class="muted" style="font-size:12px;margin:8px 0 0">${sin?sin+' equipo(s) sin grupo.':'Se arman '+(usados.length===2?(()=>{const c=usados.map(g=>eq.filter(e=>e.grupo===g).length);return c.reduce((a,n)=>a+n*(n-1)/2,0)+8;})():nPart)+' partidos con turno y cancha. Después se pueden mover.'}</p></div>`:''}`;
 }
-async function tSortear(b){b.disabled=true;try{await rpc('torneo_grupos',{p_modo:'azar',p_asig:null,p_grupos:4});toast('Grupos sorteados 🎲');await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
+async function tSortear(b){b.disabled=true;try{await rpc('torneo_grupos',{p_modo:'azar',p_asig:null,p_grupos:T_NG});toast('Grupos sorteados 🎲');await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
 async function tGruposManual(b){const a={};document.querySelectorAll('.tgSel').forEach(s=>a[s.dataset.id]=s.value);b.disabled=true;
-  try{await rpc('torneo_grupos',{p_modo:'manual',p_asig:a,p_grupos:4});toast('Grupos guardados ✓');await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
+  try{await rpc('torneo_grupos',{p_modo:'manual',p_asig:a,p_grupos:T_NG});toast('Grupos guardados ✓');await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
 async function tGenerar(b){b.disabled=true;try{const r=await rpc('torneo_generar');toast('Calendario listo: '+r.partidos+' partidos ✓');TOSUB='partidos';await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
 async function tBorrarCal(b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Se borran todos los partidos';return;}
   b.disabled=true;try{await rpc('torneo_borrar_calendario');toast('Calendario borrado');TOSUB='grupos';await cargarTorneo();}catch(e){toast(e.message,true);b.disabled=false;}}
@@ -533,8 +540,8 @@ async function tQuitarArb(m,b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textCon
 function tDiasEntre(a,b){const o=[];if(!a||!b||b<a)return o;for(let d=a;d<=b&&o.length<7;d=addD(d,1))o.push(d);return o;}
 function tFormDatos(t){
   const jor={};(t.jornadas||[]).forEach(j=>jor[j.fecha]=j);
-  const R=t.reglas||T_DEF.reglas,pr=[1,2,3,4].map(n=>(t.premios||[]).find(x=>x.puesto===n)||{puesto:n,valor:0,extra:''});
-  const fases=[['grupos','Grupos'],['llaves','Primera ronda'],['general','Tabla general'],['semis','Semifinales'],['tercero','3er puesto'],['final','Final']];
+  const R=TC.normReglas(t.reglas||T_DEF.reglas),pr=[1,2,3,4,99].map(n=>(t.premios||[]).find(x=>x.puesto===n)||{puesto:n,valor:0,extra:''});
+  const fases=[['grupos','Grupos'],['cuartos','Cuartos de final'],['llaves','Primera ronda (4 grupos)'],['general','Tabla general (4 grupos)'],['semis','Semifinales'],['tercero','3er puesto'],['final','Final']];
   const optF=r=>`<option value="3" ${r.sets!==1?'selected':''}>2 de 3 (${r.pts}·${r.pts}·${r.ult})</option><option value="1" ${r.sets===1?'selected':''}>1 set a ${r.pts}</option>`;
   return `<label>Nombre</label><input id="tdNom" value="${esc(t.nombre)}" maxlength="60">
    <div class="row"><div><label>Desde</label><input type="date" id="tdIni" value="${t.fecha_inicio}" onchange="tPintarJor()"></div><div><label>Hasta</label><input type="date" id="tdFin" value="${t.fecha_fin}" onchange="tPintarJor()"></div></div>
@@ -542,7 +549,7 @@ function tFormDatos(t){
    <div id="tdJor" data-jor='${esc(JSON.stringify(jor))}'></div>
    <div class="row"><div><label>Minutos por partido</label><input id="tdDur" inputmode="numeric" value="${t.duracion_min}"></div><div><label>Cupos</label><input id="tdCup" inputmode="numeric" value="${t.cupos}"></div><div><label>Inscripción</label><input id="tdIns" inputmode="numeric" value="${t.inscripcion}"></div></div>
    <label style="margin-top:12px">Premios</label>
-   ${pr.map(p=>`<div style="display:grid;grid-template-columns:30px minmax(0,110px) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px"><b style="color:var(--neon)">${p.puesto}°</b><input id="tdPv${p.puesto}" inputmode="numeric" value="${p.valor||''}" placeholder="$"><input id="tdPe${p.puesto}" value="${esc(p.extra||'')}" placeholder="Extra (opcional)"></div>`).join('')}
+   ${pr.map(p=>`<div style="display:grid;grid-template-columns:30px minmax(0,110px) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px"><b style="color:var(--neon)">${p.puesto===99?'MVP':p.puesto+'°'}</b><input id="tdPv${p.puesto}" inputmode="numeric" value="${p.valor||''}" placeholder="$"><input id="tdPe${p.puesto}" value="${esc(p.extra||'')}" placeholder="Extra (opcional)"></div>`).join('')}
    <label style="margin-top:12px">Sets por fase</label>
    ${fases.map(([k,l])=>`<div style="display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;margin-bottom:6px"><span style="font-size:14px">${l}</span><select id="tdF_${k}" aria-label="Sets ${l}">${optF(R[k]||R.grupos)}</select></div>`).join('')}
    <p class="muted" style="font-size:12px;margin:2px 0 0">Todos sin alargue: gana el que llegue primero al puntaje.</p>
@@ -563,9 +570,9 @@ function tPintarJor(){
 }
 async function tGuardarDatos(b){
   const jor=[...document.querySelectorAll('#tdJor [data-f]')].map(r=>({fecha:r.dataset.f,desde:r.querySelector('.jd').value,hasta:r.querySelector('.jh').value}));
-  const fases={};['grupos','llaves','general','semis','tercero','final'].forEach(k=>fases[k]={sets:Number($('tdF_'+k).value),pts:21,ult:11,alargue:false});
+  const fases={};['grupos','cuartos','llaves','general','semis','tercero','final'].forEach(k=>fases[k]={sets:Number($('tdF_'+k).value),pts:21,ult:11,alargue:false});
   const p={nombre:$('tdNom').value,fecha_inicio:$('tdIni').value,fecha_fin:$('tdFin').value,jornadas:jor,duracion_min:Number($('tdDur').value),cupos:Number($('tdCup').value),
-    inscripcion:Number(String($('tdIns').value).replace(/\D/g,'')),premios:[1,2,3,4].map(n=>({puesto:n,valor:Number(String($('tdPv'+n).value).replace(/\D/g,''))||0,extra:$('tdPe'+n).value})).filter(x=>x.valor||x.extra),
+    inscripcion:Number(String($('tdIns').value).replace(/\D/g,'')),premios:[1,2,3,4,99].map(n=>({puesto:n,valor:Number(String($('tdPv'+n).value).replace(/\D/g,''))||0,extra:$('tdPe'+n).value})).filter(x=>x.valor||x.extra),
     reglamento:$('tdReg').value,fases,publico:$('tdPub').checked,mostrar_horas:$('tdHoras').checked,bloquear_reservas:$('tdBlo').checked};
   const cal=TOR&&TOR.partidos&&TOR.partidos.length;
   b.disabled=true;try{await rpc('torneo_guardar',{p});toast('Campeonato guardado ✓'+(cal?' (si cambiaste horarios, mueve los partidos en 📅 Partidos)':''));await cargarTorneo();await cargar();}

@@ -2,13 +2,14 @@
 // Las usan el panel (admin.html), la página pública (torneo.html) y la app de árbitros (arbitro.html).
 (function(){
 const TZ='America/Bogota';
-const FASES={grupos:'Fase de grupos',llaves:'Primera ronda',general:'Tabla general',semis:'Semifinales',tercero:'3er puesto',final:'Final'};
-const FASE_CORTA={grupos:'Grupos',llaves:'1ª ronda',general:'Tabla general',semis:'Semis',tercero:'3er puesto',final:'Final'};
+const FASES={grupos:'Fase de grupos',cuartos:'Cuartos de final',llaves:'Primera ronda',general:'Tabla general',semis:'Semifinales',tercero:'3er puesto',final:'Final'};
+const FASE_CORTA={grupos:'Grupos',cuartos:'Cuartos',llaves:'1ª ronda',general:'Tabla general',semis:'Semis',tercero:'3er puesto',final:'Final'};
 function nombreCodigo(c){
   if(!c)return'';
   if(/^TG-/.test(c))return'Tabla general';
   if(/^[A-H]-\d+$/.test(c))return'Grupo '+c[0];
   if(/^L\d$/.test(c))return'Llave '+c.slice(1);
+  if(/^Q\d$/.test(c))return'Cuartos '+c.slice(1);
   if(/^S\d$/.test(c))return'Semifinal '+c.slice(1);
   if(c==='T')return'3er puesto';if(c==='F')return'Final';return c;
 }
@@ -42,7 +43,7 @@ const fDia=iso=>iso?new Date(iso).toLocaleDateString('es-CO',{timeZone:TZ,weekda
 const fDiaCorto=iso=>iso?new Date(iso).toLocaleDateString('es-CO',{timeZone:TZ,weekday:'short',day:'numeric'}):'';
 const diaKey=iso=>iso?new Date(iso).toLocaleDateString('en-CA',{timeZone:TZ}):'';
 // Meta del set en juego según las reglas de la fase
-function metaSet(p,reglas){const r=(reglas&&reglas[p.fase])||{sets:3,pts:21,ult:11,alargue:false};return(r.sets===3&&(p.sets||[]).length===2)?r.ult:r.pts;}
+function metaSet(p,reglas){const r=(reglas&&reglas[p.fase])||R_STD;return(r.sets===3&&(p.sets||[]).length===2)?r.ult:r.pts;}
 function setListo(a,b,meta,alargue){return Math.max(a,b)>=meta&&(!alargue||Math.abs(a-b)>=2);}
 // "8:00" + "pm" pequeño, y día corto ("sáb")
 function horaCorta(iso){if(!iso)return'';const t=fHora(iso),m=t.match(/^(\d{1,2}:\d{2})\s*([ap])/i);return m?{h:m[1],ap:m[2].toLowerCase()==='a'?'am':'pm'}:{h:t,ap:''};}
@@ -53,6 +54,11 @@ function turnos(partidos){const g={},o={};partidos.slice().sort((a,b)=>(a.progra
 // Partidos que faltan antes de este en su cancha (los que no han terminado)
 function faltanAntes(partidos,p){return partidos.filter(x=>x.cancha===p.cancha&&x.id!==p.id&&x.estado!=='final'&&diaKey(x.programado)===diaKey(p.programado)&&
   ((x.programado||'')<(p.programado||'')||(x.programado===p.programado&&x.orden<p.orden))).length;}
+// Reglas de sets: si la base no trae una fase (p. ej. "cuartos"), usa la de semis o la estándar
+const R_STD={sets:3,pts:21,ult:11,alargue:false};
+function normReglas(r){r=Object.assign({},r||{});['grupos','cuartos','llaves','general','semis','tercero','final'].forEach(k=>{if(!r[k])r[k]=r.semis||r.grupos||R_STD;});return r;}
+// Premios: 99 = MVP
+const premioTit=p=>p.puesto===99?'⭐ Premio MVP':p.puesto+'° puesto';
 function reglaTexto(r){if(!r)return'';return r.sets===1?('1 set a '+r.pts+(r.alargue?' (gana por 2)':' sin alargue')):('2 de 3 sets: a '+r.pts+' y el 3° a '+r.ult+(r.alargue?' (ganando por 2)':', sin alargue'));}
-window.TC={FASES,FASE_CORTA,nombreCodigo,nombreFuente,setsGanados,ganador,tabla,grupoTerminado,fHora,fDia,fDiaCorto,diaKey,metaSet,setListo,reglaTexto,horaCorta,diaSem,turnos,faltanAntes,TZ};
+window.TC={FASES,FASE_CORTA,nombreCodigo,nombreFuente,setsGanados,ganador,tabla,grupoTerminado,fHora,fDia,fDiaCorto,diaKey,metaSet,setListo,reglaTexto,horaCorta,diaSem,turnos,faltanAntes,normReglas,premioTit,TZ};
 })();
